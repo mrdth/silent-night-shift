@@ -677,6 +677,8 @@ export function drawTitle(ctx, house) {
   drawHouse(ctx, house);
   const p = painter(ctx);
   snow(p, 0);
+  toyTrain(p, { left: 308, right: 391, x: 365, y: GROUND, direction: 1 }, 150);
+  dogScene(p, { x: 483, y: GROUND, radius: 72, alert: 0 }, 0);
   refreshments(p, house, false, 0);
   for (const bed of house.beds) stocking(p, bed, 0, false);
   const loftBed = house.beds.at(-1);

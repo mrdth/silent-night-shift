@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111721">
-  <meta name="description" content="A Christmas Eve stealth platformer. Fill the stockings, mind the floorboards, and see what the neighbors left out.">
+  <meta name="description" content="Sneak Santa through five sleeping houses. Dodge toy trains, outwit listening dogs and fill 13 stockings for a shot at all 15 stars.">
   <title>Silent Night Shift</title>
   <link rel="stylesheet" href="./style.css">
   <script defer src="./vendor/phaser.min.js"></script>
@@ -45,8 +45,14 @@
         <div class="title-copy">
           <p class="eyebrow"><span></span> Christmas Eve &nbsp;·&nbsp; 11:58 PM</p>
           <h1 id="title">Silent Night <em>Shift</em></h1>
-          <p class="title-subtitle">Five houses. All asleep. Fill every stocking before anyone wakes.</p>
-          <button class="primary-button play-button" id="play" type="button" disabled><svg aria-hidden="true"><use href="#i-play"/></svg> Play</button>
+          <p class="title-subtitle">Five houses. Thirteen stockings. Can you earn all 15 stars without waking a soul?</p>
+          <div class="title-actions">
+            <button class="primary-button play-button" id="play" type="button" disabled><svg aria-hidden="true"><use href="#i-play"/></svg> Play</button>
+            <div class="route-score">
+              <p class="micro" id="record-label">Perfect route</p>
+              <strong id="record-score">2,050 points</strong>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -55,15 +61,15 @@
         <ol class="quick-guide-steps">
           <li>
             <span class="guide-icon"><svg aria-hidden="true"><use href="#i-controls"/></svg></span>
-            <div><h3>Stay quiet</h3><p><span class="keyboard-hint"><kbd>←</kbd> <kbd>→</kbd> to move, <kbd>Space</kbd> to jump. Hold <kbd>Shift</kbd> to sneak.</span><span class="touch-hint">Hold an arrow to move, tap Jump to climb, and tap Sneak to turn it on or off. Open Menu to pause or change the view.</span></p></div>
+            <div><h3>Stay quiet</h3><p><span class="keyboard-hint">Move with <kbd>←</kbd> <kbd>→</kbd>. Hold <kbd>Shift</kbd> to sneak near beds. Press <kbd>Space</kbd> to jump over toy trains.</span><span class="touch-hint">Hold an arrow to move. Tap Sneak to tiptoe past beds. Jump over toy trains.</span> Freeze when a dog listens.<span class="touch-hint"> Tap Menu to pause.</span></p></div>
           </li>
           <li>
             <span class="guide-icon"><svg aria-hidden="true"><use href="#i-gift"/></svg></span>
-            <div><h3>Fill the stockings</h3><p><span class="keyboard-hint">Press <kbd>E</kbd> at each stocking. If Santa grabs the wrong gift, press <kbd>Q</kbd> to swap.</span><span class="touch-hint">Tap Use at each stocking. If Santa grabs the wrong gift, tap Swap.</span></p></div>
+            <div><h3>Fill the stockings</h3><p><span class="keyboard-hint">Press <kbd>E</kbd> at each stocking, then at the treat table. Wrong gift? Swap with <kbd>Q</kbd>.</span><span class="touch-hint">Tap Use at each stocking, then at the treat table. Wrong gift? Tap Swap.</span> Treats affect the next house.</p></div>
           </li>
           <li>
-            <span class="guide-icon"><svg aria-hidden="true"><use href="#i-cup"/></svg></span>
-            <div><h3>Take the treat</h3><p>Use the table after filling every stocking. Earn stars for correct gifts, a first try and beating the clock.</p></div>
+            <span class="guide-icon"><svg aria-hidden="true"><use href="#i-star"/></svg></span>
+            <div><h3>Three stars per house</h3><p>Match every gift, avoid retries and beat the clock for a star each. You can still finish after time runs out.</p></div>
           </li>
         </ol>
       </section>

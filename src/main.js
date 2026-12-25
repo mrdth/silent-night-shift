@@ -31,11 +31,21 @@ const touchSwap = select('touch-swap');
 const touchDevice = matchMedia('(pointer: coarse)');
 const touchLayout = matchMedia('(pointer: coarse), (max-width: 620px)');
 const portrait = matchMedia('(orientation: portrait)');
+const bestScoreKey = 'silent-night-shift.best';
 let gameScene;
 let audio;
 let muted = true;
 let touchSneaking = false;
 let overview = false;
+
+function readBestScore() {
+  try {
+    const score = Number(localStorage.getItem(bestScoreKey));
+    return Number.isSafeInteger(score) && score > 0 ? score : 0;
+  } catch {
+    return 0;
+  }
+}
 
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -386,10 +396,9 @@ const ui = {
   complete(score) {
     for (const stop of routeStops) stop.removeAttribute('aria-current');
     try {
-      const key = 'silent-night-shift.best';
-      const best = Number(localStorage.getItem(key)) || 0;
+      const best = readBestScore();
       if (score > best) {
-        localStorage.setItem(key, String(score));
+        localStorage.setItem(bestScoreKey, String(score));
         return 'New personal best!';
       }
       return `Personal best · ${best.toLocaleString()}.`;
@@ -465,4 +474,9 @@ playButton.addEventListener('click', () => {
 }, { once: true });
 
 drawTitle(select('title-art').getContext('2d'), houses[0]);
+const bestScore = readBestScore();
+if (bestScore) {
+  setText(select('record-label'), 'Personal best');
+  setText(select('record-score'), `${bestScore.toLocaleString()} / 2,050`);
+}
 playButton.disabled = false;
