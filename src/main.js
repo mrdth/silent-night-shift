@@ -8,10 +8,13 @@ const gameScreen = select('game-screen');
 const playButton = select('play');
 const board = select('game');
 const overlay = select('overlay');
+const overlayCard = overlay.querySelector('[role="dialog"]');
+const overlayCopy = select('overlay-copy');
+const menuActions = select('menu-actions');
 const pauseButton = select('pause');
 const overviewButton = select('overview');
 const restartButton = select('restart');
-const soundButton = select('sound');
+const soundButtons = document.querySelectorAll('[data-sound-toggle]');
 const route = select('route');
 const noise = select('noise');
 const objective = select('objective');
@@ -99,7 +102,10 @@ window.addEventListener('keydown', (event) => {
   if (!overlay.hidden) {
     if (event.code === 'Tab') {
       event.preventDefault();
-      select('overlay-options').querySelector('button')?.focus();
+      const buttons = [...overlay.querySelectorAll('button:enabled')].filter((button) => !button.closest('[hidden]'));
+      const current = buttons.indexOf(document.activeElement);
+      const next = current < 0 ? 0 : (current + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+      buttons[next]?.focus();
     }
     return;
   }
@@ -161,15 +167,16 @@ function syncGameView() {
 const viewObserver = new ResizeObserver(syncGameView);
 touchLayout.addEventListener('change', () => {
   if (!touchLayout.matches) setTouchSneak(false);
+  setPause(gameScene?.mode === 'paused');
   syncGameView();
 });
 overviewButton.addEventListener('click', () => {
-  if (!overlay.hidden) return;
+  if (gameScene?.mode !== 'paused') return;
   overview = !overview;
   overviewButton.setAttribute('aria-pressed', String(overview));
-  overviewButton.title = overview ? 'Follow Santa' : 'Show the whole house';
+  setText(overviewButton.querySelector('span'), overview ? 'Follow Santa' : 'Whole house');
   syncGameView();
-  board.focus({ preventScroll: true });
+  gameScene.togglePause();
 });
 
 const soundProfiles = {
@@ -203,7 +210,7 @@ const sound = {
   },
 };
 
-soundButton.addEventListener('click', async () => {
+async function toggleSound() {
   muted = !muted;
   if (!muted) {
     try {
@@ -213,17 +220,22 @@ soundButton.addEventListener('click', async () => {
       muted = true;
     }
   }
-  soundButton.setAttribute('aria-pressed', String(!muted));
-  soundButton.setAttribute('aria-label', muted ? 'Enable sound' : 'Mute sound');
-  soundButton.replaceChildren(icon(muted ? 'muted' : 'sound'), label(muted ? 'Sound off' : 'Sound on'));
+  for (const button of soundButtons) {
+    button.setAttribute('aria-pressed', String(!muted));
+    button.setAttribute('aria-label', muted ? 'Enable sound' : 'Mute sound');
+    button.replaceChildren(icon(muted ? 'muted' : 'sound'), label(muted ? 'Sound off' : 'Sound on'));
+  }
   if (!muted) sound.play('swap');
-  if (!gameScreen.hidden) board.focus({ preventScroll: true });
-});
+  if (!gameScreen.hidden && overlay.hidden) board.focus({ preventScroll: true });
+}
+for (const button of soundButtons) button.addEventListener('click', toggleSound);
 pauseButton.addEventListener('click', () => gameScene?.togglePause());
-restartButton.addEventListener('click', () => {
+function restartRoute() {
   gameScene?.restartRoute();
   board.focus({ preventScroll: true });
-});
+}
+restartButton.addEventListener('click', restartRoute);
+select('menu-restart').addEventListener('click', restartRoute);
 
 function label(value) {
   const node = document.createElement('span');
@@ -236,9 +248,18 @@ function setText(node, value) {
 }
 
 function setPause(paused) {
-  pauseButton.setAttribute('aria-label', paused ? 'Resume game' : 'Pause game');
-  pauseButton.title = paused ? 'Resume (Esc)' : 'Pause (Esc)';
-  pauseButton.replaceChildren(icon(paused ? 'play' : 'pause'));
+  const mobile = touchLayout.matches;
+  const showMenu = mobile && paused;
+  pauseButton.setAttribute('aria-label', mobile ? 'Game menu' : paused ? 'Resume game' : 'Pause game');
+  pauseButton.setAttribute('aria-expanded', String(paused));
+  pauseButton.title = mobile ? 'Game menu' : paused ? 'Resume (Esc)' : 'Pause (Esc)';
+  if (mobile) pauseButton.replaceChildren(icon('menu'), label('Menu'));
+  else pauseButton.replaceChildren(icon(paused ? 'play' : 'pause'));
+  menuActions.hidden = !showMenu;
+  overlayCopy.hidden = showMenu;
+  if (showMenu) overlayCard.removeAttribute('aria-describedby');
+  else overlayCard.setAttribute('aria-describedby', 'overlay-copy');
+  if (paused) setText(select('overlay-title'), showMenu ? 'Game menu' : 'Taking a breather?');
 }
 
 const ui = {
@@ -321,7 +342,7 @@ const ui = {
     input.clear();
     setText(select('overlay-kicker'), kicker);
     setText(select('overlay-title'), title);
-    setText(select('overlay-copy'), copy);
+    setText(overlayCopy, copy);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'primary-button';
