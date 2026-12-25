@@ -395,6 +395,17 @@ function stocking(p, bed, time, active) {
   rect(x - 1, y - 17, 7, 2, trim);
   if (delivered) {
     giftBox(p, x - 1, y - 17, gifts[bed.parcel], 6);
+    if (bed.sparkleAt === undefined) return;
+    const age = (time - bed.sparkleAt) / 560;
+    if (age >= 0 && age < 1) {
+      for (let i = -2; i <= 2; i++) {
+        const dx = x + i * (4 + 8 * age);
+        const dy = y - 21 - (27 - i * i * 3) * age;
+        const size = age < .65 ? 1 : 0;
+        rect(dx - size, dy, 1 + 2 * size, 1, '#fff7c7');
+        rect(dx, dy - size, 1, 1 + 2 * size, '#ffdc81');
+      }
+    }
     return;
   }
 
@@ -434,10 +445,43 @@ function refreshments(p, house, ready, time) {
   }
 }
 
+function toyTrain(p, train, time) {
+  const { ctx, rect } = p;
+  const { left, right, x, y, direction } = train;
+  rect(left - 12, y - 2, right - left + 24, 3, '#342338');
+  for (let i = left - 10; i <= right + 10; i += 7) rect(i, y - 2, 3, 4, '#b07859');
+  rect(left - 12, y - 1, right - left + 24, 1, '#e4bb87');
+  for (const end of [left - 12, right + 9]) rect(end, y - 5, 3, 4, '#ffb46f');
+  ctx.save();
+  ctx.translate(Math.round(x), y);
+  ctx.scale(direction, 1);
+  for (let i = 0; i < 3; i++) {
+    const age = (time / 650 + i / 3) % 1;
+    pixelCircle(p, 6 - age * 13, -18 - age * 12, 1 + Math.round(age * 2), '#fff5dc80');
+  }
+  rect(-12, -8, 24, 5, '#381e32');
+  rect(-11, -7, 22, 2, '#fcaa60');
+  rect(-10, -16, 10, 9, '#cb4243');
+  rect(-8, -14, 5, 4, '#ffe1a1');
+  rect(-12, -18, 13, 3, '#fb7970');
+  rect(4, -16, 4, 6, '#272034');
+  rect(3, -17, 6, 3, '#ffc973');
+  rect(0, -12, 10, 5, '#2b998c');
+  rect(0, -12, 10, 1, '#78e4bd');
+  pixelCircle(p, 11, -9, 6, '#ffbf4938');
+  rect(10, -11, 3, 4, '#fff6af');
+  for (const wheel of [-7, 0, 7]) {
+    pixelCircle(p, wheel, -3, 3, '#291d2f');
+    pixelCircle(p, wheel, -3, 2, '#f2674d');
+    rect(wheel + Math.sin(time / 65), -3 + Math.cos(time / 65), 1, 1, '#ffefac');
+  }
+  ctx.restore();
+}
+
 function dogScene(p, dog, time) {
   const { rect, shape } = p;
   const { x, y, alert } = dog;
-  const awake = alert > 24;
+  const awake = dog.listening || alert > 24;
   const rise = awake ? 5 : Math.round(Math.sin(time / 460));
   rect(x - 22, y - 4, 44, 4, '#a35c65');
   rect(x - 18, y - 6, 36, 3, '#c77d76');
@@ -455,11 +499,15 @@ function dogScene(p, dog, time) {
   rect(x - 12, y - 12 - rise, 2, awake ? 2 : 1, '#4f3741');
   shape([[x - 8, y - 16 - rise], [x - 3, y - 15 - rise], [x - 4, y - 8 - rise], [x - 8, y - 9 - rise]], '#794a43');
   rect(x - 4, y - 11 - rise, 2, 5, '#a95050');
-  if (awake) {
+  if (dog.listening) {
+    shape([[x - 9, y - 20], [x - 5, y - 28], [x - 3, y - 19]], '#e6a26d');
+    rect(x - dog.radius, y, dog.radius * 2, 2, '#ff916f');
+  }
+  if (awake || dog.stirring) {
     const color = alert >= 75 ? '#fa927b' : '#f5c78b';
     rect(x - 11, y - 30, 22, 4, '#332739');
     rect(x - 10, y - 29, Math.ceil(20 * alert / 100), 2, color);
-    caption(p, x, y - 34, alert >= 100 ? 'BARK!' : alert >= 75 ? '!' : '?');
+    caption(p, x, y - 36, alert >= 100 ? 'BARK!' : dog.listening ? 'FREEZE!' : '... ?');
   } else {
     p.ctx.font = 'bold 7px monospace';
     p.ctx.textAlign = 'left';
@@ -586,6 +634,13 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup) {
   const ambientTime = reducedMotion ? 0 : time;
   snow(p, ambientTime);
   if (hazards.watch) watchLight(p, hazards.watch);
+  if (hazards.train) {
+    const train = hazards.train;
+    toyTrain(p, train, ambientTime);
+    if (player.y === train.y && Math.abs(player.x - train.x) < 80) {
+      caption(p, train.x, train.y - 34, 'JUMP!');
+    }
+  }
   if (hazards.dog) dogScene(p, hazards.dog, ambientTime);
   drawBells(p, hazards.bells, ambientTime);
   refreshments(p, house, ready, ambientTime);
@@ -596,8 +651,13 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup) {
     p.ctx.fillStyle = '#b4a6bb';
     const headX = bed.x + bed.direction * 44;
     const rise = Math.round(2 * Math.sin(ambientTime / 460 + bed.x));
-    p.ctx.fillText('z', headX, bed.y - 26 + rise);
-    p.ctx.fillText('z', headX + 6, bed.y - 32 + rise);
+    if (state.noise > 50) {
+      p.ctx.fillStyle = state.noise > 75 ? '#ff947b' : '#ffda92';
+      p.ctx.fillText(state.noise > 75 ? '!!' : '?', headX, bed.y - 30);
+    } else {
+      p.ctx.fillText('z', headX, bed.y - 26 + rise);
+      p.ctx.fillText('z', headX + 6, bed.y - 32 + rise);
+    }
   }
   santa(p, player, time, sneak);
   if (hazards.watch) logCrates(p, hazards.watch.cover);

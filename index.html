@@ -63,7 +63,7 @@
           </li>
           <li>
             <span class="guide-icon"><svg aria-hidden="true"><use href="#i-cup"/></svg></span>
-            <div><h3>Take the treat</h3><p>Once every stocking is filled, use the treat table to finish the house. Each treat affects the next house.</p></div>
+            <div><h3>Take the treat</h3><p>Use the table after filling every stocking. Earn stars for correct gifts, a first try and beating the clock.</p></div>
           </li>
         </ol>
       </section>
@@ -75,7 +75,7 @@
         <header class="game-hud">
           <div class="house-heading">
             <span id="house-count" class="count">01 <span>/ 05</span></span>
-            <div><p class="micro">Current house</p><h2 id="house-name">Mistletoe Cottage</h2></div>
+            <div><p class="bonus-clock" title="Optional time bonus"><span aria-hidden="true">★</span> <span id="bonus-time"></span></p><h2 id="house-name">Mistletoe Cottage</h2></div>
           </div>
           <div class="hud-stats">
             <div class="stat" title="Stockings filled"><p class="micro">Stockings</p><div class="stat-value"><svg><use href="#i-gift"/></svg><span id="stockings">0 / 2</span></div></div>
@@ -111,6 +111,7 @@
             <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlay-title" aria-describedby="overlay-copy">
               <p class="eyebrow" id="overlay-kicker"></p>
               <h2 id="overlay-title"></h2>
+              <ul id="awards" class="awards" hidden></ul>
               <p id="overlay-copy"></p>
               <div id="overlay-options" class="overlay-options"></div>
               <div id="menu-actions" class="menu-actions" hidden>

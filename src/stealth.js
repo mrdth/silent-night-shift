@@ -10,19 +10,36 @@ export function isIcy(house, player) {
 export function setUpHazards(house) {
   return {
     bells: (house.bells ?? []).map((zone) => ({ ...zone, contact: false, ringing: 0 })),
-    dog: house.dog && { ...house.dog, alert: 0 },
+    dog: house.dog && { ...house.dog, alert: 0, nearbyTime: 0, listening: false },
+    train: house.train && { ...house.train, x: house.train.left, direction: 1 },
     watch: house.watch && { ...house.watch, spot: house.watch.x, alert: 0 },
     creakCooldown: 0,
   };
 }
 
-function checkDog(dog, player, running, impact, sneak, dt) {
-  const distance = Math.hypot(player.x - dog.x, (player.y - dog.y) * 1.5);
-  const proximity = Math.max(0, 1 - distance / dog.radius);
-  const footsteps = running ? proximity * 265 * dt : 0;
-  const landing = !sneak && impact > 145 ? proximity * (impact - 115) * .55 : 0;
-  dog.alert = limit(dog.alert + footsteps + landing - 33 * dt);
+function checkDog(dog, player, running, impact, sneak, dt, sound) {
+  const nearby = player.y === dog.y && Math.abs(player.x - dog.x) <= dog.radius;
+  // A rustle, a pause to listen, then a window to slip by. The beam overhead is safe.
+  dog.nearbyTime = nearby ? (dog.nearbyTime + dt) % 5 : 0;
+  dog.stirring = nearby && dog.nearbyTime < .85;
+  const listening = nearby && !dog.stirring && dog.nearbyTime < 2.35;
+  if (listening && !dog.listening) sound.play('sniff');
+  dog.listening = listening;
+  const moving = nearby && (running || (listening && Math.abs(player.vx) > 10));
+  const landing = nearby && !sneak && impact > 145 ? (impact - 115) * .4 : 0;
+  dog.alert = limit(dog.alert + (moving ? (running ? 215 : 165) : -75) * dt + landing);
   return dog.alert >= 100;
+}
+
+function checkTrain(train, player, elapsed) {
+  const length = train.right - train.left;
+  // Pause at each bumper so Santa has time to land before the return trip.
+  const leg = length / train.speed + .85;
+  const distance = Math.min(length, (elapsed % leg) * train.speed);
+  train.direction = elapsed % (2 * leg) < leg ? 1 : -1;
+  train.x = train.direction === 1 ? train.left + distance : train.right - distance;
+  const height = train.y - player.y;
+  return Math.abs(player.x - train.x) < 13 && height >= 0 && height < 13;
 }
 
 function checkLight(watch, player, sneak, elapsed, dt) {
@@ -38,7 +55,7 @@ function checkLight(watch, player, sneak, elapsed, dt) {
 
 export function updateStealth(state, effect, dt, elapsed, impact, sound) {
   const { player, beds, sneak, hazards } = state;
-  const { bells, dog, watch } = hazards;
+  const { bells, dog, watch, train } = hazards;
   let proximity = 0;
   for (const bed of beds) {
     if (Math.abs(player.y - bed.y) > 18) continue;
@@ -54,7 +71,7 @@ export function updateStealth(state, effect, dt, elapsed, impact, sound) {
     hazards.creakCooldown = .23;
   }
 
-  const footfall = (running ? 99 * proximity : 0) + (creak ? 117 : 0);
+  const footfall = (running ? 155 * proximity : 0) + (creak ? 117 : 0);
   const landing = impact > 135 ? (impact - 120) * .17 * proximity * (sneak ? .25 : 1) : 0;
   let ringing = 0;
   for (const bell of bells) {
@@ -69,11 +86,13 @@ export function updateStealth(state, effect, dt, elapsed, impact, sound) {
     bell.contact = brushed;
   }
 
-  const bark = dog && checkDog(dog, player, running, impact, sneak, dt);
+  const whistle = train && checkTrain(train, player, elapsed);
+  const bark = dog && checkDog(dog, player, running, impact, sneak, dt, sound);
   const spotted = watch && checkLight(watch, player, sneak, elapsed, dt);
-  state.noise = limit(state.noise + (footfall * effect.noise - 28) * dt + (landing + ringing) * effect.noise);
+  state.noise = whistle ? 100 : limit(state.noise + (footfall * effect.noise - 22) * dt + (landing + ringing) * effect.noise);
   state.alert = Math.max(state.noise, dog?.alert ?? 0, watch?.alert ?? 0);
 
+  if (whistle) return 'train';
   if (bark) return 'dog';
   if (spotted) return 'light';
   if (state.noise >= 100) return 'noise';

@@ -18,6 +18,7 @@ const restartButton = select('restart');
 const soundButtons = document.querySelectorAll('[data-sound-toggle]');
 const route = select('route');
 const noise = select('noise');
+const bonusTime = select('bonus-time');
 const presentStat = select('present-stat');
 const carriedPresent = select('carried-present');
 const neededPresent = select('needed-present');
@@ -235,6 +236,8 @@ const soundProfiles = {
   creak: [115, 63, .115, .045, 'triangle'],
   bell: [840, 813, .31, .085, 'sine'],
   bark: [205, 99, .19, .086, 'square'],
+  sniff: [230, 340, .14, .045, 'triangle'],
+  whistle: [980, 675, .38, .052, 'sine'],
 };
 const sound = {
   play(name) {
@@ -340,9 +343,11 @@ const ui = {
     stop.classList.add('visited');
     stop.replaceChildren(icon('check'), houses[index].short);
   },
-  update({ count, required, alert: level, score, ready, target, mixup, treatHint, playing }) {
+  update({ count, required, alert: level, score, remaining, listening, ready, target, mixup, treatHint, playing }) {
     setText(select('stockings'), `${count} / ${required}`);
     setText(select('score'), String(score).padStart(4, '0'));
+    setText(bonusTime, remaining ? `${remaining}s bonus` : 'Bonus over');
+    bonusTime.parentElement.classList.toggle('expired', !remaining);
     if (noise.getAttribute('aria-valuenow') !== String(level)) {
       noise.setAttribute('aria-valuenow', String(level));
       for (const [index, bar] of Array.from(noise.children).entries()) {
@@ -363,7 +368,9 @@ const ui = {
     }
     const interact = this.isTouch() ? 'Tap Use' : 'Press E';
     let message = '';
-    if (target === 'treat') {
+    if (listening) {
+      message = 'Freeze! The dog is listening.';
+    } else if (target === 'treat') {
       message = `${interact} to take the treat.`;
     } else if (target) {
       const swap = this.isTouch() ? 'Tap Swap' : 'Press Q';
@@ -376,15 +383,35 @@ const ui = {
     }
     setText(interactionStatus, message);
   },
-  complete() {
+  complete(score) {
     for (const stop of routeStops) stop.removeAttribute('aria-current');
+    try {
+      const key = 'silent-night-shift.best';
+      const best = Number(localStorage.getItem(key)) || 0;
+      if (score > best) {
+        localStorage.setItem(key, String(score));
+        return 'New personal best!';
+      }
+      return `Personal best · ${best.toLocaleString()}.`;
+    } catch {
+      return '';
+    }
   },
-  dialog({ kicker, title, copy, action, next }) {
+  dialog({ kicker, title, copy, awards = [], action, next }) {
     input.clear();
     rotateHint.hidden = true;
     setText(select('overlay-kicker'), kicker);
     setText(select('overlay-title'), title);
     setText(overlayCopy, copy);
+    const results = select('awards');
+    results.hidden = !awards.length;
+    results.replaceChildren(...awards.map(({ earned, label: text }) => {
+      const item = document.createElement('li');
+      if (earned) item.className = 'earned';
+      item.setAttribute('aria-label', text + (earned ? ', star earned' : ', star missed'));
+      item.append(icon('star'), text);
+      return item;
+    }));
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'primary-button';

@@ -54,6 +54,7 @@ export class NightShift extends Phaser.Scene {
   startRoute() {
     this.index = 0;
     this.total = 0;
+    this.stars = 0;
     this.attempts = 0;
     this.effect = effects.fresh;
     this.startHouse();
@@ -77,6 +78,9 @@ export class NightShift extends Phaser.Scene {
       noise: 0,
       alert: 0,
       score: 0,
+      runTime: 0,
+      jumpBuffer: 0,
+      edgeGrace: 0,
       notice: null,
     };
     this.surfaces = [...house.layout, ground].sort((a, b) => a.y - b.y);
@@ -123,9 +127,15 @@ export class NightShift extends Phaser.Scene {
     player.x = clamp(player.x + player.vx * dt, 8, 548);
 
     const jump = this.commands.take('jump');
+    if (state.runTime || direction || jump) state.runTime += dt;
+    // Accept jumps just before landing or just after walking off an edge.
+    state.jumpBuffer = jump ? .12 : Math.max(0, state.jumpBuffer - dt);
+    state.edgeGrace = player.grounded ? .09 : Math.max(0, state.edgeGrace - dt);
     const drop = this.commands.take('drop');
     const canDrop = player.grounded && player.platform !== ground;
-    if (player.grounded && (jump || (drop && canDrop))) {
+    if ((state.jumpBuffer && state.edgeGrace) || (drop && canDrop)) {
+      state.jumpBuffer = 0;
+      state.edgeGrace = 0;
       if (canDrop && (drop || this.commands.held('down'))) {
         player.y += 2;
         player.vy = 35;
@@ -200,6 +210,7 @@ export class NightShift extends Phaser.Scene {
 
     const correct = target.gift === target.parcel;
     target.delivered = true;
+    if (correct) target.sparkleAt = this.elapsed * 1000;
     state.target = null;
     state.score += correct ? 100 : 35;
     state.ready = state.beds.every((bed) => bed.delivered);
@@ -218,9 +229,10 @@ export class NightShift extends Phaser.Scene {
     this.attempts++;
     this.publish();
     this.renderFrame();
-    this.sound.play(cause === 'dog' ? 'bark' : 'caught');
+    this.sound.play(cause === 'dog' ? 'bark' : cause === 'train' ? 'whistle' : 'caught');
     const message = {
-      dog: ['The dog barked!', 'Sneak near its bed or cross on the beam overhead.'],
+      dog: ['The dog barked!', 'Sneak near the dog. When it pricks up its ears, stop moving until it falls asleep.'],
+      train: ['The whistle blew!', 'Jump over the toy train as it rolls toward you. Watch the ends of the track where it turns around.'],
       light: ['The light caught you!', 'Wait for the beam to pass or crouch behind the log crates.'],
       noise: ['You woke someone!', 'Sneak to quiet your footsteps and soften your landings.'],
     }[cause];
@@ -235,22 +247,30 @@ export class NightShift extends Phaser.Scene {
 
   finishHouse() {
     this.mode = 'treat';
-    const gentle = this.attempts === 0;
-    const bonus = gentle ? 100 : 50;
-    this.total += this.state.score + bonus;
+    const { house, beds, runTime } = this.state;
+    const perfect = beds.every((bed) => bed.parcel === bed.gift);
+    const firstTry = this.attempts === 0;
+    const fast = runTime <= house.par;
+    const points = this.state.score + 50 + (firstTry ? 50 : 0) + (fast ? 50 : 0);
+    this.total += points;
+    this.stars += [perfect, firstTry, fast].filter(Boolean).length;
     this.state.score = 0;
     this.ui.visit(this.index);
     this.publish();
     this.renderFrame();
     this.sound.play('treat');
 
-    const { house } = this.state;
     const condition = effects[house.effect];
     const last = this.index === houses.length - 1;
     this.ui.dialog({
-      kicker: gentle ? 'House clear · +100 with quiet bonus' : 'House clear · +50',
+      kicker: `House total · ${points} points`,
       title: house.treat,
       copy: condition.message,
+      awards: [
+        { earned: perfect, label: 'Right gifts' },
+        { earned: firstTry, label: 'First try' },
+        { earned: fast, label: `${(Math.ceil(runTime * 10) / 10).toFixed(1)} / ${house.par}s` },
+      ],
       action: last ? 'Finish route' : 'Next house',
       next: () => {
         if (last) {
@@ -267,11 +287,11 @@ export class NightShift extends Phaser.Scene {
 
   finishRoute() {
     this.mode = 'complete';
-    this.ui.complete();
+    const best = this.ui.complete(this.total);
     this.ui.dialog({
-      kicker: 'North Pole Dispatch',
+      kicker: `★ ${this.stars} / ${houses.length * 3} stars`,
       title: 'Route complete',
-      copy: `All five houses are tucked in. Your final score is ${this.total.toLocaleString()}.`,
+      copy: `All five houses are tucked in. You scored ${this.total.toLocaleString()} points. ${best}`,
       action: 'Play again',
       next: () => this.restartRoute(),
     });
@@ -307,6 +327,8 @@ export class NightShift extends Phaser.Scene {
       required: state.beds.length,
       alert: Math.round(state.alert),
       score: this.total + state.score,
+      remaining: Math.max(0, Math.ceil(state.house.par - state.runTime)),
+      listening: state.hazards.dog?.listening,
       ready: state.ready,
       target: state.target,
       mixup: this.effect.mixup,

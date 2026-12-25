@@ -18,14 +18,20 @@ Run `npm start` and open [http://127.0.0.1:4173](http://127.0.0.1:4173). Phaser 
 
 On a touchscreen, Play starts fullscreen where the browser supports it. Rotate to landscape for the widest view. Hold either arrow on the left to move, tap Sneak to toggle it, and use the right-side buttons with your other thumb. Open Menu to pause, change fullscreen or sound, restart the route, or switch to the whole-house view when the camera is following Santa.
 
-Fill every stocking in a house, then visit its treat table. Sneak near sleepers to quiet footsteps and soften landings. The Alert meter tracks noise, the dog, and the sweeping light. If Santa gets caught, retry that house.
+Fill every stocking in a house, then visit its treat table. Sneak near sleepers to quiet footsteps and soften landings. Watch for question marks over the beds as Alert rises. If Santa gets caught, retry that house.
 
 - **Mistletoe Cottage.** Sneak up the creaky stairs to the loft.
-- **Holly House.** Slip past the sleeping dog or jump onto the beam above it.
-- **The Snowdrift Inn.** Duck under the hanging bells and take a running jump between split balconies.
-- **Lantern Lodge.** Cross behind the sweeping light or crouch behind a log crate, then climb up from the right.
-- **The Last Light.** Climb icy ledges to reach stockings on three levels and cocoa in the attic. Sneak for grip.
+- **Holly House.** Sneak past the dog and stop when it listens. Wait for it to fall asleep before moving again, or take the beam overhead.
+- **The Snowdrift Inn.** Jump the toy train as it approaches or bypass it on the balconies. Sneak under the bells and take a running jump across the gap.
+- **Lantern Lodge.** Cross behind the sweeping light or crouch behind a log crate. Climb up from the right and watch for the train on the loft.
+- **The Last Light.** Outrun the train downstairs, then sneak past the dog on the ice. Climb to the attic for cocoa.
+
+Toy trains pause at each end of their tracks. Touch one and its whistle wakes the house.
 
 Milk and cookies quiet Santa’s boots. Sherry makes Santa sway and slide. Beer blurs the room and mixes up parcels. Whisky combines heavier movement and visual effects with parcel mix-ups. A treat affects the following house. In houses 3–5, the HUD shows the carried present as Santa approaches a stocking. When parcels get mixed up, compare Carrying and Needs, then use Q or Swap before delivering.
 
-Correct gifts earn 100 points and wrong ones earn 35. A finished house earns 50 points, with 50 extra for clearing it on the first attempt.
+## Scoring
+
+Each house offers three stars. Match every gift, clear the house on the first try, and reach the treat before the bonus clock expires. The clock starts on your first move or jump, stops while paused, and resets on a retry. You can still finish after it runs out.
+
+Correct gifts earn 100 points and wrong ones earn 35. Clearing a house earns 50 points, with 50 more for a first try and 50 for beating the clock. A perfect route is 15 stars and 2,050 points. Your best completed score is saved in this browser when local storage is available.
