@@ -14,7 +14,13 @@ Run `npm start` and open [http://127.0.0.1:4173](http://127.0.0.1:4173). Phaser 
 | Q | Swap parcels when Santa mixes them up |
 | Esc | Pause or resume |
 
-Fill every stocking in a house, then visit the treat table on the right. Hold Sneak near sleepers to quiet footsteps and soften landings. If someone wakes up, retry that house.
+Fill every stocking in a house, then visit its treat table. Hold Sneak near sleepers to quiet footsteps and soften landings. The Alert meter tracks noise, the dog, and the sweeping light. If Santa gets caught, retry that house.
+
+- **Mistletoe Cottage.** Sneak up the creaky stairs to the loft.
+- **Holly House.** Slip past the sleeping dog or jump onto the beam above it.
+- **The Snowdrift Inn.** Duck under the hanging bells and take a running jump between split balconies.
+- **Lantern Lodge.** Cross behind the sweeping light or crouch behind a log crate, then climb up from the right.
+- **The Last Light.** Climb icy ledges to reach stockings on three levels and cocoa in the attic. Hold Sneak for grip.
 
 Milk and cookies quiet Santa’s boots. Sherry makes Santa sway and slide. Beer blurs the room and mixes up parcels. Whisky combines heavier movement and visual effects with parcel mix-ups. A treat affects the following house. When Santa grabs the wrong parcel, check the stocking’s requested gift and swap using Q before delivering.
 

@@ -83,6 +83,7 @@ h1 em { color: var(--rose); font-weight: 400; padding-right: .08em; }
 .game-status { min-height: 42px; display: flex; align-items: center; gap: 12px; padding: 8px 17px; border-top: 1px solid #ffffff19; font-size: 12px; color: #e4dfd6; }
 .objective, .condition { display: flex; align-items: center; gap: 8px; }
 .live-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #a9d6b4; box-shadow: 0 0 10px #a9d6b44d; }
+.warning .live-dot { background: var(--gold); box-shadow: 0 0 10px #e0b97665; }
 .condition { flex: none; margin-left: auto; color: #d6bea2; font: 11px var(--mono); }
 .condition svg { width: 15px; height: 15px; color: var(--gold); }
 .parcel { flex: none; color: #dfd6c8; margin-left: auto; padding: 3px 6px; border: 1px solid #ffffff23; border-radius: 4px; font: 10px var(--mono); }
@@ -123,7 +124,7 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
 }
 @media (pointer: coarse), (max-width: 620px) {
   .touch-controls { display: flex; justify-content: center; gap: 6px; padding: 0 8px 8px; }
-  .touch-controls button { touch-action: none; min-width: 36px; min-height: 35px; flex: 1; border: 1px solid #485064; border-radius: 5px; background: #2a303c; font-size: 11px; font-weight: 700; }
+  .touch-controls button { touch-action: none; min-width: 0; min-height: 38px; flex: 1; padding-inline: 2px; border: 1px solid #485064; border-radius: 5px; background: #2a303c; font-size: 11px; font-weight: 700; }
   .touch-controls button:active { background: #5b4249; border-color: var(--rose); }
 }
 @media (max-width: 500px) {

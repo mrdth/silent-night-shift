@@ -44,7 +44,7 @@ const keyActions = new Map([
 ]);
 const heldKeys = new Map();
 const heldPointers = new Map();
-const oneShotActions = new Set(['jump', 'interact', 'swap']);
+const oneShotActions = new Set(['jump', 'drop', 'interact', 'swap']);
 const pending = new Set();
 
 function queue(action) {
@@ -119,6 +119,9 @@ const soundProfiles = {
   gift: [630, 940, .16, .066, 'sine'],
   treat: [430, 710, .26, .07, 'sine'],
   caught: [180, 67, .32, .08, 'triangle'],
+  creak: [115, 63, .115, .045, 'triangle'],
+  bell: [840, 813, .31, .085, 'sine'],
+  bark: [205, 99, .19, .086, 'square'],
 };
 const sound = {
   play(name) {
@@ -207,7 +210,7 @@ const ui = {
     stop.classList.add('visited');
     stop.replaceChildren(icon('check'), houses[index].short);
   },
-  update({ count, required, noise: level, score, ready, target, mixup, notice, playing }) {
+  update({ count, required, alert: level, score, ready, target, mixup, notice, warning, hint, atticTreat, playing }) {
     setText(select('stockings'), `${count} / ${required}`);
     setText(select('score'), String(score).padStart(4, '0'));
     if (noise.getAttribute('aria-valuenow') !== String(level)) {
@@ -225,18 +228,22 @@ const ui = {
       parcel.classList.toggle('wrong', target.parcel !== target.gift);
     }
 
+    const isWarning = playing && !!warning && !target;
+    objective.parentElement.classList.toggle('warning', isWarning);
     if (!playing) {
-      setText(objective, level >= 100 ? 'The household woke up.' : 'House complete.');
+      setText(objective, level >= 100 ? 'Santa was caught.' : 'House complete.');
     } else if (target === 'treat') {
       setText(objective, `${interact} to take the treat.`);
     } else if (target) {
       setText(objective, mixup ? `${interact} to deliver. This stocking needs ${gifts[target.gift].name}.` : `${interact} to fill this stocking.`);
+    } else if (isWarning) {
+      setText(objective, warning);
     } else if (ready) {
-      setText(objective, 'Stockings filled! Take the treat at the table on the right.');
+      setText(objective, atticTreat ? 'Stockings filled! The cocoa is in the attic.' : 'Stockings filled! Take the treat at the table on the right.');
     } else if (notice) {
       setText(objective, notice.text.includes('WRONG') ? 'Wrong gift delivered. Earned 35 points.' : 'Gift delivered. Earned 100 points.');
     } else {
-      setText(objective, `Deliver presents to ${required === 2 ? 'both' : 'all three'} stockings.`);
+      setText(objective, hint);
     }
   },
   complete() {

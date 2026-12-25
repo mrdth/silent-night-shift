@@ -20,42 +20,66 @@ export const effects = {
 
 const deck = (x, y, w, style = 'shelf') => ({ x, y, w, style });
 const bed = (x, y, gift, direction = 1) => ({ x, y, gift, direction });
-const board = (x, w) => ({ x, w });
+const zone = (x, y, w) => ({ x, y, w });
+const table = (x, y = GROUND) => ({ x, y });
+
+const stair = Array.from({ length: 8 }, (_, index) =>
+  deck(228 + 16 * index, GROUND - 12 * (index + 1), 16, 'stair'));
 
 export const houses = [
   {
-    name: 'Mistletoe Cottage', short: 'Mistletoe', treat: 'Milk & cookies', effect: 'milk',
-    layout: [deck(186, 180, 58, 'dresser'), deck(261, 151, 66), deck(342, 124, 211, 'loft')],
-    beds: [bed(302, GROUND, 0), bed(431, 124, 1)],
-    creaks: [board(272, 42), board(408, 27)], table: 522,
+    name: 'Mistletoe Cottage', short: 'Mistletoe', theme: 'cottage',
+    treat: 'Milk & cookies', effect: 'milk',
+    hint: 'One stocking upstairs. Hold Sneak on the creaky steps.',
+    layout: [...stair, deck(356, 125, 197, 'loft')],
+    beds: [bed(164, GROUND, 0), bed(405, 125, 1)],
+    table: table(522),
     walls: ['#2b324d', '#3b2b40'], warm: '#ffb16a', seed: 24,
   },
   {
-    name: 'Holly House', short: 'Holly', treat: 'Sherry', effect: 'sherry',
-    layout: [deck(209, 184, 69, 'dresser'), deck(288, 150, 67), deck(369, 115, 184, 'loft')],
-    beds: [bed(158, GROUND, 2), bed(458, 115, 0)],
-    creaks: [board(132, 59), board(414, 28)], table: 520,
-    walls: ['#293c42', '#3d343e'], warm: '#f5b383', seed: 519,
+    name: 'Holly House', short: 'Holly', theme: 'holly',
+    treat: 'Sherry', effect: 'sherry',
+    hint: 'Sneak past the dog or take the beam above its bed.',
+    layout: [deck(182, 182, 56, 'dresser'), deck(251, 146, 154, 'loft')],
+    beds: [bed(151, GROUND, 2), bed(476, GROUND, 0, -1)],
+    dog: { x: 324, y: GROUND, radius: 72 },
+    table: table(520),
+    walls: ['#25434a', '#324544'], warm: '#f5b383', seed: 519,
   },
   {
-    name: 'The Snowdrift Inn', short: 'Snowdrift', treat: 'Beer', effect: 'beer',
-    layout: [deck(161, 184, 65, 'dresser'), deck(235, 150, 64), deck(313, 119, 240, 'loft')],
-    beds: [bed(262, GROUND, 1), bed(358, 119, 2), bed(482, 119, 0)],
-    creaks: [board(238, 53), board(332, 64), board(466, 36)], table: 523,
-    walls: ['#332f4d', '#3f2a36'], warm: '#fcb887', seed: 433,
+    name: 'The Snowdrift Inn', short: 'Snowdrift', theme: 'inn',
+    treat: 'Beer', effect: 'beer',
+    hint: 'Sneak under the bells. Take a running jump across the balcony gap.',
+    layout: [
+      deck(118, 184, 52, 'dresser'), deck(177, 150, 48), deck(193, 115, 104, 'loft'),
+      deck(351, 115, 202, 'loft'),
+    ],
+    beds: [bed(307, GROUND, 1), bed(245, 115, 2, -1), bed(460, 115, 0)],
+    bells: [zone(260, 115, 21), zone(391, 115, 24), zone(438, 115, 22)],
+    table: table(523),
+    walls: ['#392a42', '#482c38'], warm: '#fcb887', seed: 433,
   },
   {
-    name: 'Lantern Lodge', short: 'Lantern', treat: 'Whisky', effect: 'whisky',
-    layout: [deck(205, 182, 67, 'dresser'), deck(282, 146, 67), deck(361, 110, 192, 'loft')],
-    beds: [bed(279, GROUND, 0, -1), bed(428, 110, 1), bed(512, GROUND, 2, -1)],
-    creaks: [board(244, 68), board(394, 82), board(479, 47)], table: 532,
-    walls: ['#293947', '#3a2e32'], warm: '#ffae79', seed: 79,
+    name: 'Lantern Lodge', short: 'Lantern', theme: 'lodge',
+    treat: 'Whisky', effect: 'whisky',
+    hint: 'Cross behind the sweeping light or sneak behind a log crate. Climb at the far end.',
+    layout: [deck(148, 117, 280, 'loft'), deck(440, 148, 52), deck(499, 183, 54, 'dresser')],
+    beds: [bed(147, GROUND, 0), bed(235, 117, 1), bed(477, GROUND, 2, -1)],
+    watch: { x: 346, y: 137, sweep: 112, width: 39, period: 5.1, cover: [zone(249, GROUND, 41), zone(372, GROUND, 42)] },
+    table: table(532),
+    walls: ['#26364b', '#283044'], warm: '#ffb185', seed: 79,
   },
   {
-    name: 'The Last Light', short: 'Last Light', treat: 'Hot cocoa', effect: 'cocoa',
-    layout: [deck(190, 184, 56, 'dresser'), deck(257, 147, 72), deck(337, 109, 216, 'loft')],
-    beds: [bed(315, GROUND, 0, -1), bed(375, 109, 2), bed(475, 109, 1)],
-    creaks: [board(286, 62), board(351, 55), board(455, 59)], table: 523,
-    walls: ['#3c344d', '#433040'], warm: '#ffb877', seed: 111,
+    name: 'The Last Light', short: 'Last Light', theme: 'attic',
+    treat: 'Hot cocoa', effect: 'cocoa',
+    hint: 'The stockings are on three levels. Sneak for grip on the icy ledges.',
+    layout: [
+      deck(124, 183, 67, 'dresser'), deck(204, 148, 177, 'loft'),
+      deck(395, 121, 48), deck(454, 91, 99, 'loft'),
+    ],
+    beds: [bed(451, GROUND, 0, -1), bed(259, 148, 2), bed(508, 91, 1, -1)],
+    ice: [zone(320, 148, 61), zone(400, 121, 43), zone(454, 91, 29)],
+    table: table(532, 91),
+    walls: ['#353e58', '#383244'], warm: '#ffb877', seed: 111,
   },
 ];

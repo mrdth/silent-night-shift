@@ -241,9 +241,63 @@ function sleeper(p, bed, house) {
   rect(x + direction * 5 - 2, y - 19, 3, 15, house.warm);
 }
 
+const fixtures = {
+  cottage: {
+    divider: 127, posts: [115, 350, 549],
+    windows: [[137, 64, 40, 39], [257, 61, 37, 38, false], [474, 48, 46, 35], [361, 150, 34, 30]],
+    lamps: [[216, 81], [410, 64]], wreath: [328, 80], hearth: 432, tree: 137,
+  },
+  holly: {
+    divider: 149, posts: [115, 253, 403, 549],
+    windows: [[149, 111, 44, 53], [278, 162, 65, 31], [440, 98, 57, 55]],
+    lamps: [[260, 89], [388, 90]], wreath: [314, 83], hearth: 397, tree: 254,
+  },
+  inn: {
+    divider: 122, posts: [115, 294, 349, 549],
+    windows: [[205, 48, 40, 32], [309, 43, 28, 58, false], [468, 47, 50, 36], [230, 146, 36, 42], [473, 150, 35, 35]],
+    lamps: [[169, 85], [370, 144]], wreath: [434, 67], hearth: 407, tree: 192,
+  },
+  lodge: {
+    divider: 124, posts: [115, 210, 428, 549],
+    windows: [[161, 57, 37, 34, false], [336, 52, 49, 39], [506, 86, 28, 54, false]],
+    lamps: [[258, 64], [466, 114]], wreath: [401, 73], hearth: 213, tree: 132,
+  },
+  attic: {
+    divider: 152, posts: [115, 201, 382, 549],
+    windows: [[146, 53, 44, 58, false], [231, 64, 36, 40], [360, 57, 51, 34, false], [477, 36, 37, 28, false], [338, 166, 27, 29]],
+    lamps: [[293, 100], [504, 147]], wreath: [320, 67], hearth: 494, tree: 235,
+  },
+};
+
+function stairs(p, steps) {
+  for (const [index, { x, y, w }] of steps.entries()) {
+    const { rect, shape } = p;
+    rect(x + 2, y - 17, 2, 18, '#9b655c');
+    shape([[x, y - 17], [x + w, y - 29], [x + w, y - 26], [x, y - 14]], '#c28a70');
+    shape([[x, y + 9], [x + w, y - 3], [x + w, y + 4], [x, y + 16]], '#7d5054');
+    if (index % 3 === 2) rect(x + 11, y + 5, 3, GROUND - y - 5, '#754b505c');
+    rect(x, y, w, 5, '#975e54');
+    rect(x, y, w, 2, '#d3946e');
+    rect(x + 4, y + 1, 5, 1, '#4d3240');
+    rect(x + 8, y + 2, 1, 2, '#4d3240');
+    rect(x + 9, y + 3, 3, 1, '#7a433f');
+  }
+}
+
+function frost(p, ice) {
+  for (const { x, y, w } of ice) {
+    p.rect(x, y, w, 2, '#80bad0');
+    for (let dx = 2; dx < w - 4; dx += 9) {
+      p.rect(x + dx, y - 1, 5, 2, '#c6e6ed');
+      p.rect(x + dx + 5, y + 2, 2, 4, '#7ba6c2');
+      p.rect(x + dx + 6, y + 5, 1, 3, '#57819c');
+    }
+  }
+}
+
 function interior(p, house, random) {
   const { rect, shape } = p;
-  const loft = house.layout.at(-1);
+  const { divider, posts, windows, lamps, wreath: holly, hearth, tree: treeX } = fixtures[house.theme];
   const roof = [[108, 48], [144, 24], [500, 24], [554, 44]];
   shape([...roof, [554, GROUND], [110, GROUND]], house.walls[0]);
   p.ctx.save();
@@ -252,7 +306,7 @@ function interior(p, house, random) {
   for (const point of [...roof.slice(1), [554, GROUND], [110, GROUND]]) p.ctx.lineTo(...point);
   p.ctx.closePath();
   p.ctx.clip();
-  rect(111, loft.y + 8, 443, GROUND - loft.y, house.walls[1]);
+  rect(111, divider, 443, GROUND - divider, house.walls[1]);
   for (let x = 116; x < 553; x += 14) {
     rect(x, 24, 1, 197, '#f5b8970d');
     for (let y = 53; y < GROUND; y += 19) {
@@ -263,9 +317,11 @@ function interior(p, house, random) {
   for (let x = 115; x < 554; x += 9) rect(x, GROUND - 28, 1, 28, '#c68e781b');
   rect(113, GROUND - 30, 440, 2, '#aa76695e');
   rect(113, GROUND - 4, 440, 2, '#98695a8f');
-  rect(loft.x, loft.y - 22, loft.w, 22, '#efbc9217');
-  rect(loft.x, loft.y - 22, loft.w, 2, '#bb8f735a');
-  for (const x of [115, 329, 549]) {
+  for (const loft of house.layout.filter(({ style }) => style === 'loft')) {
+    rect(loft.x, loft.y - 22, loft.w, 22, '#efbc9217');
+    rect(loft.x, loft.y - 22, loft.w, 2, '#bb8f735a');
+  }
+  for (const x of posts) {
     rect(x, 26, 4, 196, '#251f32');
     rect(x, 26, 1, 194, '#9a685e');
   }
@@ -289,17 +345,15 @@ function interior(p, house, random) {
   rect(111, GROUND - 42, 13, 42, '#26374d');
   rect(113, GROUND - 15, 9, 13, '#415672');
   rect(108, GROUND - 45, 20, 2, '#af7e69');
-  windowScene(p, 140, 65, 43, 39);
-  windowScene(p, 248, 61, 35, 38, false);
-  windowScene(p, 470, 49, 49, 36);
-  windowScene(p, 350, 149, 34, 32);
-  windowScene(p, 448, 151, 30, 33, false);
-  lamp(p, 217, 80, house.warm);
-  lamp(p, 407, 63, house.warm);
-  wreath(p, 305, 79);
-  fireplace(p, 413, GROUND, house.warm);
-  christmasTree(p, 153, GROUND);
-  for (const platform of house.layout) shelf(p, platform, GROUND, random);
+  for (const window of windows) windowScene(p, ...window);
+  for (const [x, y] of lamps) lamp(p, x, y, house.warm);
+  wreath(p, ...holly);
+  fireplace(p, hearth, GROUND, house.warm);
+  christmasTree(p, treeX, GROUND);
+  stairs(p, house.layout.filter(({ style }) => style === 'stair'));
+  for (const platform of house.layout) {
+    if (platform.style !== 'stair') shelf(p, platform, GROUND, random);
+  }
   rect(112, GROUND, 443, 10, '#653f48');
   rect(112, GROUND, 443, 2, '#c48c71');
   rect(114, GROUND + 4, 439, 2, '#8e5d55');
@@ -307,15 +361,7 @@ function interior(p, house, random) {
     rect(x, GROUND + 2, 1, 6, '#a76e60');
     rect(x + 3, GROUND + 7, 5, 1, '#9b675f');
   }
-  for (const spot of house.creaks) {
-    for (const y of [GROUND, loft.y]) {
-      if (y === loft.y && spot.x < loft.x) continue;
-      for (let x = spot.x; x < spot.x + spot.w; x += 13) {
-        rect(x, y + 1, 1, 3, '#382d3d');
-        rect(x + 3, y + 2, 2, 1, '#df9e7c');
-      }
-    }
-  }
+  if (house.ice) frost(p, house.ice);
   for (const bed of house.beds) sleeper(p, bed, house);
 }
 
@@ -362,8 +408,8 @@ function stocking(p, bed, time, active) {
 
 function refreshments(p, house, ready, time) {
   const { rect } = p;
-  const x = house.table;
-  const y = GROUND - 12;
+  const { x, y: floor } = house.table;
+  const y = floor - 12;
   rect(x - 13, y, 26, 3, '#ba8066');
   rect(x - 12, y + 3, 24, 2, '#80514e');
   rect(x - 10, y + 5, 3, 7, '#84605c');
@@ -385,6 +431,90 @@ function refreshments(p, house, ready, time) {
     rect(x - 2, y - 6, 5, 3, '#e3b784');
     rect(x + 6, y - 5, 5, 5, '#bc7454');
     rect(x + 6, y - 5, 5, 1, '#f6ca8d');
+  }
+}
+
+function dogScene(p, dog, time) {
+  const { rect, shape } = p;
+  const { x, y, alert } = dog;
+  const awake = alert > 24;
+  const rise = awake ? 5 : Math.round(Math.sin(time / 460));
+  rect(x - 22, y - 4, 44, 4, '#a35c65');
+  rect(x - 18, y - 6, 36, 3, '#c77d76');
+  rect(x - 19, y - 3, 38, 1, '#efab8d');
+  rect(x - 13, y - 14, 24, 10, '#583a38');
+  rect(x - 11, y - 15, 20, 9, '#ad7051');
+  rect(x - 8, y - 14, 12, 3, '#cf9768');
+  rect(x + 9, y - 10, 7, 4, '#995841');
+  rect(x + 13, y - (awake ? 16 : 11), 3, 7, '#be8258');
+  rect(x - 11, y - 6, 9, 3, '#e7b585');
+  rect(x + 4, y - 6, 8, 3, '#bd865f');
+  rect(x - 15, y - 13 - rise, 11, 8, '#d79b69');
+  rect(x - 17, y - 10 - rise, 8, 4, '#e7b887');
+  rect(x - 18, y - 10 - rise, 3, 2, '#50363c');
+  rect(x - 12, y - 12 - rise, 2, awake ? 2 : 1, '#4f3741');
+  shape([[x - 8, y - 16 - rise], [x - 3, y - 15 - rise], [x - 4, y - 8 - rise], [x - 8, y - 9 - rise]], '#794a43');
+  rect(x - 4, y - 11 - rise, 2, 5, '#a95050');
+  if (awake) {
+    const color = alert >= 75 ? '#fa927b' : '#f5c78b';
+    rect(x - 11, y - 30, 22, 4, '#332739');
+    rect(x - 10, y - 29, Math.ceil(20 * alert / 100), 2, color);
+    caption(p, x, y - 34, alert >= 100 ? 'BARK!' : alert >= 75 ? '!' : '?');
+  } else {
+    p.ctx.font = 'bold 7px monospace';
+    p.ctx.textAlign = 'left';
+    p.ctx.fillStyle = '#d3b6ad';
+    p.ctx.fillText('z', x - 19, y - 22 - rise);
+    p.ctx.fillText('z', x - 25, y - 28 - rise);
+  }
+}
+
+function drawBells(p, bells, time) {
+  for (const { x, y, w, ringing } of bells) {
+    const shift = ringing ? Math.round(2 * Math.sin(time / 43)) : 0;
+    p.rect(x, y - 33, w, 1, '#b18c79');
+    p.rect(x, y - 37, 1, 7, '#ba937b');
+    p.rect(x + w - 1, y - 37, 1, 7, '#ba937b');
+    for (let dx = 4; dx < w - 1; dx += 8) {
+      p.rect(x + dx, y - 32, 1, 3, '#c9a589');
+      p.rect(x + dx - 1 + shift, y - 29, 4, 4, '#e3b86e');
+      p.rect(x + dx - 2 + shift, y - 25, 6, 1, '#ffe2a7');
+      p.rect(x + dx + shift, y - 24, 2, 1, '#c48e5a');
+    }
+    if (ringing) caption(p, x + w / 2, y - 42, 'RING!');
+  }
+}
+
+function watchLight(p, watch) {
+  const { x, y, spot, width, alert } = watch;
+  const beam = alert > 50 ? '#ff8e654a' : '#ffd68e3f';
+  p.shape([[x - 4, y], [x + 4, y], [spot + width, GROUND], [spot - width, GROUND]], beam);
+  p.shape([[x - 2, y], [x + 2, y], [spot + width * .56, GROUND], [spot - width * .56, GROUND]], '#ffdf9d17');
+  p.rect(spot - width, GROUND, width * 2, 2, '#ffd59285');
+  p.rect(x - 1, y - 12, 2, 5, '#ab836a');
+  p.rect(x - 7, y - 8, 14, 9, '#4c3a46');
+  p.rect(x - 5, y - 6, 10, 5, '#ffce87');
+  p.rect(x - 3, y - 4, 6, 2, '#fff1b7');
+  if (alert > 12) {
+    p.rect(x - 16, y - 18, 32, 4, '#252134');
+    p.rect(x - 15, y - 17, Math.ceil(30 * alert / 100), 2, alert >= 75 ? '#f58f7b' : '#f5c78b');
+  }
+}
+
+function logCrates(p, cover) {
+  for (const { x, y, w } of cover) {
+    p.rect(x, y - 27, w, 27, '#543e43');
+    p.rect(x + 2, y - 26, w - 4, 22, '#342a35');
+    for (let dx = 4; dx < w - 5; dx += 7) {
+      pixelCircle(p, x + dx, y - 21, 3, '#b98360');
+      pixelCircle(p, x + dx + 2, y - 15, 3, '#9b6c57');
+      pixelCircle(p, x + dx, y - 8, 3, '#b98360');
+      for (const dy of [9, 22]) p.rect(x + dx, y - dy, 1, 2, '#765051');
+    }
+    p.rect(x, y - 27, w, 2, '#a97a63');
+    p.rect(x, y - 4, w, 4, '#875949');
+    p.rect(x + 3, y - 24, 2, 22, '#956453');
+    p.rect(x + w - 5, y - 24, 2, 22, '#956453');
   }
 }
 
@@ -445,11 +575,14 @@ function caption(p, x, y, message) {
 }
 
 export function drawFrame(ctx, state, time, reducedMotion, touch) {
-  const { house, beds, ready, target, player, sneak, notice } = state;
+  const { house, hazards, beds, ready, target, player, sneak, notice } = state;
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   const p = painter(ctx);
   const ambientTime = reducedMotion ? 0 : time;
   snow(p, ambientTime);
+  if (hazards.watch) watchLight(p, hazards.watch);
+  if (hazards.dog) dogScene(p, hazards.dog, ambientTime);
+  drawBells(p, hazards.bells, ambientTime);
   refreshments(p, house, ready, ambientTime);
   for (const bed of beds) {
     stocking(p, bed, ambientTime, target === bed);
@@ -462,8 +595,9 @@ export function drawFrame(ctx, state, time, reducedMotion, touch) {
     p.ctx.fillText('z', headX + 6, bed.y - 32 + rise);
   }
   santa(p, player, time, sneak);
+  if (hazards.watch) logCrates(p, hazards.watch.cover);
   const prompt = touch ? 'USE' : 'E';
   if (notice) caption(p, notice.x, notice.y, notice.text);
-  else if (target === 'treat') caption(p, house.table, GROUND - 39, prompt + '  TAKE TREAT');
+  else if (target === 'treat') caption(p, house.table.x, house.table.y - 39, prompt + '  TAKE TREAT');
   else if (target) caption(p, target.x, target.y - 49, prompt + '  DELIVER');
 }

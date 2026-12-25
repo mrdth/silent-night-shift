@@ -1,5 +1,6 @@
 import { drawFrame, drawHouse } from './art.js';
 import { effects, gifts, GROUND, HEIGHT, houses, WIDTH } from './route.js';
+import { isIcy, setUpHazards, updateStealth } from './stealth.js';
 
 const GRAVITY = 560;
 const JUMP_SPEED = 241;
@@ -7,6 +8,11 @@ const SPAWN_X = 52;
 const ground = { x: 0, y: GROUND, w: WIDTH };
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+function overSurface(player, surface) {
+  const margin = surface.style === 'stair' ? 0 : 3;
+  return player.x >= surface.x - margin && player.x < surface.x + surface.w + margin;
+}
 
 function moveTowards(value, target, amount) {
   if (value < target) return Math.min(target, value + amount);
@@ -47,6 +53,7 @@ export class NightShift extends Phaser.Scene {
     this.commands.clear();
     this.state = {
       house,
+      hazards: setUpHazards(house),
       beds: house.beds.map((bed, index) => ({
         ...bed,
         delivered: false,
@@ -57,10 +64,12 @@ export class NightShift extends Phaser.Scene {
       sneak: false,
       ready: false,
       noise: 0,
+      alert: 0,
+      warning: '',
       score: 0,
       notice: null,
     };
-    this.surfaces = [ground, ...house.layout];
+    this.surfaces = [...house.layout, ground].sort((a, b) => a.y - b.y);
     this.mode = 'playing';
     this.elapsed = 0;
     this.ui.closeDialog();
@@ -95,7 +104,7 @@ export class NightShift extends Phaser.Scene {
     const sneak = this.commands.held('sneak');
     const speed = sneak ? 55 : 119;
     const sway = direction && !sneak ? this.effect.wobble * Math.sin(this.elapsed * 8.4) : 0;
-    const grip = sneak ? 1 : this.effect.grip;
+    const grip = sneak ? 1 : this.effect.grip * (isIcy(state.house, player) ? .4 : 1);
     const steering = (player.grounded ? (direction ? 870 : 1040) : 580) * grip;
     state.sneak = sneak;
 
@@ -103,8 +112,11 @@ export class NightShift extends Phaser.Scene {
     player.vx = moveTowards(player.vx, direction * speed + sway, steering * dt);
     player.x = clamp(player.x + player.vx * dt, 8, 548);
 
-    if (this.commands.take('jump') && player.grounded) {
-      if (this.commands.held('down') && player.platform !== ground) {
+    const jump = this.commands.take('jump');
+    const drop = this.commands.take('drop');
+    const canDrop = player.grounded && player.platform !== ground;
+    if (player.grounded && (jump || (drop && canDrop))) {
+      if (canDrop && (drop || this.commands.held('down'))) {
         player.y += 2;
         player.vy = 35;
       } else {
@@ -114,6 +126,16 @@ export class NightShift extends Phaser.Scene {
       player.grounded = false;
     }
 
+    if (player.grounded) {
+      const step = this.surfaces.find((surface) =>
+        (surface.style === 'stair' || player.platform.style === 'stair') &&
+        Math.abs(surface.y - player.y) <= 12 && overSurface(player, surface));
+      if (step) {
+        player.y = step.y;
+        player.platform = step;
+      }
+    }
+
     const previousY = player.y;
     player.vy += GRAVITY * dt;
     player.y += player.vy * dt;
@@ -121,8 +143,7 @@ export class NightShift extends Phaser.Scene {
     let impact = 0;
     if (player.vy >= 0) {
       const surface = this.surfaces.find((platform) =>
-        player.x > platform.x - 3 &&
-        player.x < platform.x + platform.w + 3 &&
+        overSurface(player, platform) &&
         previousY <= platform.y && player.y >= platform.y);
       if (surface) {
         landed = !player.grounded;
@@ -137,26 +158,9 @@ export class NightShift extends Phaser.Scene {
       player.platform = null;
     }
     player.grounded = !!player.platform;
-    this.updateNoise(dt, landed, impact);
-  }
-
-  updateNoise(dt, landed, impact) {
-    const { player, beds, house, sneak } = this.state;
-    let proximity = 0;
-    for (const bed of beds) {
-      if (Math.abs(player.y - bed.y) > 18) continue;
-      const distance = Math.abs(player.x - (bed.x + bed.direction * 27));
-      proximity = Math.max(proximity, 1 - distance / 72);
-    }
-
-    const creak = player.platform?.style !== 'shelf' && player.platform?.style !== 'dresser' &&
-      house.creaks.some((board) => player.x >= board.x && player.x < board.x + board.w);
-    const running = player.grounded && Math.abs(player.vx) > 30 && !sneak;
-    const footfall = running ? (creak ? 138 : 99) * proximity : 0;
-    const landing = landed && impact > 135 ? (impact - 120) * .17 * proximity * (sneak ? .25 : 1) : 0;
-    this.state.noise = clamp(this.state.noise + (footfall * this.effect.noise - 26) * dt + landing * this.effect.noise, 0, 100);
     if (landed && impact > 165) this.sound.play(sneak ? 'softLand' : 'land');
-    if (this.state.noise >= 100) this.wakeUp();
+    const caught = updateStealth(state, this.effect, dt, this.elapsed, landed ? impact : 0, this.sound);
+    if (caught) this.wakeUp(caught);
   }
 
   findTarget() {
@@ -165,7 +169,7 @@ export class NightShift extends Phaser.Scene {
     if (!player.grounded) return;
     this.state.target = beds.find((bed) => !bed.delivered &&
       Math.abs(bed.x - player.x) <= 20 && bed.y === player.y) || null;
-    if (ready && player.y === GROUND && Math.abs(house.table - player.x) <= 22) this.state.target = 'treat';
+    if (ready && player.y === house.table.y && Math.abs(house.table.x - player.x) <= 22) this.state.target = 'treat';
   }
 
   swapGift() {
@@ -198,16 +202,21 @@ export class NightShift extends Phaser.Scene {
     this.sound.play(correct ? 'gift' : 'swap');
   }
 
-  wakeUp() {
+  wakeUp(cause) {
     this.mode = 'caught';
     this.attempts++;
     this.publish();
     this.renderFrame();
-    this.sound.play('caught');
+    this.sound.play(cause === 'dog' ? 'bark' : 'caught');
+    const message = {
+      dog: ['The dog barked!', 'Hold Sneak near its bed, or cross on the beam overhead.'],
+      light: ['The light caught you!', 'Wait for the beam to pass or crouch behind the log crates.'],
+      noise: ['You woke someone!', 'Hold Sneak to quiet your footsteps and soften your landings.'],
+    }[cause];
     this.ui.dialog({
       kicker: 'Household awake',
-      title: 'You woke someone!',
-      copy: 'Hold Shift to sneak near beds. Sneaking also softens your landings.',
+      title: message[0],
+      copy: message[1],
       action: 'Retry house',
       next: () => this.startHouse(),
     });
@@ -285,12 +294,15 @@ export class NightShift extends Phaser.Scene {
     this.ui.update({
       count,
       required: state.beds.length,
-      noise: Math.round(state.noise),
+      alert: Math.round(state.alert),
       score: this.total + state.score,
       ready: state.ready,
       target: state.target,
       mixup: this.effect.mixup,
       notice: state.notice,
+      warning: state.warning,
+      hint: state.house.hint,
+      atticTreat: state.house.table.y !== GROUND,
       playing: this.mode === 'playing',
     });
   }
