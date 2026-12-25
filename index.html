@@ -18,6 +18,7 @@
     <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7M3 5v6h6"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></symbol>
     <symbol id="i-gift" viewBox="0 0 24 24"><path d="M3 9h18v4H3zM5 13v8h14v-8m-7-4v12m0-12H8a2.5 2.5 0 1 1 2.3-3.6zm0 0h4a2.5 2.5 0 1 0-2.3-3.6z"/></symbol>
     <symbol id="i-house" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v11h14V10m-9 11v-7h4v7"/></symbol>
     <symbol id="i-controls" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h.1m4 0h.1m4 0h.1m4 0h.1M6 14h.1m4 0h6"/></symbol>
@@ -51,7 +52,7 @@
         <ol class="quick-guide-steps">
           <li>
             <span class="guide-icon"><svg aria-hidden="true"><use href="#i-controls"/></svg></span>
-            <div><h3>Stay quiet</h3><p><span class="keyboard-hint"><kbd>←</kbd> <kbd>→</kbd> to move, <kbd>Space</kbd> to jump. Hold <kbd>Shift</kbd> to sneak.</span><span class="touch-hint">Use the arrows to move and Jump to climb. Hold Sneak near sleepers.</span></p></div>
+            <div><h3>Stay quiet</h3><p><span class="keyboard-hint"><kbd>←</kbd> <kbd>→</kbd> to move, <kbd>Space</kbd> to jump. Hold <kbd>Shift</kbd> to sneak.</span><span class="touch-hint">Hold an arrow to move, tap Jump to climb, and tap Sneak to turn it on or off. Use Map to see the whole house.</span></p></div>
           </li>
           <li>
             <span class="guide-icon"><svg aria-hidden="true"><use href="#i-gift"/></svg></span>
@@ -82,6 +83,9 @@
             <div class="stat" title="Stockings filled"><p class="micro">Stockings</p><div class="stat-value"><svg><use href="#i-gift"/></svg><span id="stockings">0 / 2</span></div></div>
             <div class="stat noise-stat"><p class="micro">Alert</p><div id="noise" class="noise" role="meter" aria-label="Household alert" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
             <div class="stat score-stat"><p class="micro">Score</p><strong id="score" class="stat-value">0000</strong></div>
+          </div>
+          <div class="hud-actions">
+            <button class="icon-button map-button" id="overview" type="button" aria-label="Whole house view" aria-pressed="false" title="Show the whole house" hidden><svg aria-hidden="true"><use href="#i-map"/></svg><span>Map</span></button>
             <button class="icon-button" id="pause" aria-label="Pause game" title="Pause (Esc)"><svg><use href="#i-pause"/></svg></button>
           </div>
         </header>
@@ -97,18 +101,22 @@
           </div>
         </div>
         <footer class="game-status">
-          <div class="objective"><span class="live-dot"></span><span id="objective" role="status">One stocking upstairs. Hold Sneak on the creaky steps.</span></div>
+          <div class="objective"><span class="live-dot"></span><span id="objective" role="status">One stocking upstairs. Sneak on the creaky steps.</span></div>
           <div id="parcel" class="parcel" hidden></div>
           <div class="condition"><svg><use href="#i-cup"/></svg><span id="condition" title="Current treat effect">Steady on your feet</span></div>
         </footer>
-        <div class="touch-controls" aria-label="Touch controls">
-          <button type="button" data-action="left" aria-label="Move left">←</button>
-          <button type="button" data-action="right" aria-label="Move right">→</button>
-          <button type="button" data-action="sneak">Sneak</button>
-          <button type="button" data-action="jump">Jump</button>
-          <button type="button" data-action="drop">Drop</button>
-          <button type="button" data-action="interact">Use</button>
-          <button type="button" data-action="swap" id="touch-swap" hidden>Swap</button>
+        <div id="touch-controls" class="touch-controls" role="group" aria-label="Touch controls">
+          <div id="movement-pad" class="touch-pad movement-pad" role="group" aria-label="Movement">
+            <button type="button" id="touch-sneak" class="sneak-toggle" aria-pressed="false"><span class="sneak-indicator" aria-hidden="true"></span>Sneak</button>
+            <button type="button" data-action="left" aria-label="Move left">←</button>
+            <button type="button" data-action="right" aria-label="Move right">→</button>
+          </div>
+          <div class="touch-pad action-pad" role="group" aria-label="Actions">
+            <button type="button" data-action="drop">Drop</button>
+            <button type="button" data-action="swap" id="touch-swap" hidden>Swap</button>
+            <button type="button" data-action="jump">Jump</button>
+            <button type="button" data-action="interact">Use</button>
+          </div>
         </div>
       </section>
 

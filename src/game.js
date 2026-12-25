@@ -40,6 +40,17 @@ export class NightShift extends Phaser.Scene {
     this.ui.connect(this);
   }
 
+  resizeView(width) {
+    if (this.scale.gameSize.width !== width) this.scale.resize(width, HEIGHT);
+    this.followSanta();
+  }
+
+  followSanta() {
+    const camera = this.cameras.main;
+    const scrollX = clamp(this.state.player.x - camera.width / 2, 0, WIDTH - camera.width);
+    camera.setScroll(Math.round(scrollX), 0);
+  }
+
   startRoute() {
     this.index = 0;
     this.total = 0;
@@ -209,9 +220,9 @@ export class NightShift extends Phaser.Scene {
     this.renderFrame();
     this.sound.play(cause === 'dog' ? 'bark' : 'caught');
     const message = {
-      dog: ['The dog barked!', 'Hold Sneak near its bed, or cross on the beam overhead.'],
+      dog: ['The dog barked!', 'Sneak near its bed or cross on the beam overhead.'],
       light: ['The light caught you!', 'Wait for the beam to pass or crouch behind the log crates.'],
-      noise: ['You woke someone!', 'Hold Sneak to quiet your footsteps and soften your landings.'],
+      noise: ['You woke someone!', 'Sneak to quiet your footsteps and soften your landings.'],
     }[cause];
     this.ui.dialog({
       kicker: 'Household awake',
@@ -308,6 +319,7 @@ export class NightShift extends Phaser.Scene {
   }
 
   renderFrame() {
+    this.followSanta();
     drawFrame(this.foreground.context, this.state, this.elapsed * 1000,
       this.reducedMotion.matches, this.ui.isTouch());
     this.foreground.refresh();

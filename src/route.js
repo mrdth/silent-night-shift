@@ -13,7 +13,7 @@ export const effects = {
   fresh,
   milk: { ...fresh, name: 'Milk & cookies · quiet boots', noise: .56, message: 'Your footsteps will be quieter in the next house.' },
   sherry: { ...fresh, name: 'Sherry · unsteady', grip: .58, wobble: 11, message: 'Santa sways and takes longer to stop in the next house.' },
-  beer: { ...fresh, name: 'Beer · fuzzy labels', grip: .72, wobble: 8, haze: .75, mixup: true, message: 'The room blurs and Santa can grab the wrong gift. Check the label and use Q to swap.' },
+  beer: { ...fresh, name: 'Beer · fuzzy labels', grip: .72, wobble: 8, haze: .75, mixup: true, message: 'The room blurs and Santa can grab the wrong gift. Check the label and swap the parcel before delivery.' },
   whisky: { ...fresh, name: 'Whisky · tipsy', grip: .38, wobble: 26, haze: 1.45, noise: 1.16, mixup: true, message: 'Santa slides, the room blurs, and gifts can get mixed up. Sneak for steadier footing.' },
   cocoa: { ...fresh, name: 'Hot cocoa · route complete', message: 'The stockings are full and Santa has a cup of cocoa for the ride home.' },
 };
@@ -30,7 +30,7 @@ export const houses = [
   {
     name: 'Mistletoe Cottage', short: 'Mistletoe', theme: 'cottage',
     treat: 'Milk & cookies', effect: 'milk',
-    hint: 'One stocking upstairs. Hold Sneak on the creaky steps.',
+    hint: 'One stocking upstairs. Sneak on the creaky steps.',
     layout: [...stair, deck(356, 125, 127, 'loft')],
     beds: [bed(164, GROUND, 0), bed(405, 125, 1)],
     table: table(530, GROUND, 'Walk off the right edge of the loft to reach the treat table.'),

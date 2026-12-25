@@ -74,11 +74,11 @@ export function updateStealth(state, effect, dt, elapsed, impact, sound) {
   state.noise = limit(state.noise + (footfall * effect.noise - 28) * dt + (landing + ringing) * effect.noise);
   state.alert = Math.max(state.noise, dog?.alert ?? 0, watch?.alert ?? 0);
 
-  if (creak) state.warning = 'The stairs are creaking. Hold Sneak to quiet your steps.';
-  else if (dog?.alert > 20) state.warning = 'The dog is stirring. Slow down and hold Sneak.';
+  if (creak) state.warning = 'The stairs are creaking. Sneak to quiet your steps.';
+  else if (dog?.alert > 20) state.warning = 'The dog is stirring. Slow down and sneak.';
   else if (watch?.alert > 12) state.warning = 'In the light! Move clear or crouch behind a log crate.';
   else if (bells.some((bell) => bell.ringing > 0)) state.warning = 'The bell rang. Wait for the noise to fade.';
-  else if (isIcy(house, player)) state.warning = 'Icy footing. Hold Sneak for grip near the edge.';
+  else if (isIcy(house, player)) state.warning = 'Icy footing. Sneak for grip near the edge.';
   else state.warning = '';
 
   if (bark) return 'dog';

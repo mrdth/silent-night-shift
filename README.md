@@ -16,14 +16,16 @@ Run `npm start` and open [http://127.0.0.1:4173](http://127.0.0.1:4173). Phaser 
 | Q | Swap parcels when Santa mixes them up |
 | Esc | Pause or resume |
 
-Fill every stocking in a house, then visit its treat table. Hold Sneak near sleepers to quiet footsteps and soften landings. The Alert meter tracks noise, the dog, and the sweeping light. If Santa gets caught, retry that house.
+On a touchscreen, hold either arrow to move and tap Sneak to turn it on or off. Use the action buttons with your other thumb. When the camera is following Santa, tap Map to see the whole house.
+
+Fill every stocking in a house, then visit its treat table. Sneak near sleepers to quiet footsteps and soften landings. The Alert meter tracks noise, the dog, and the sweeping light. If Santa gets caught, retry that house.
 
 - **Mistletoe Cottage.** Sneak up the creaky stairs to the loft.
 - **Holly House.** Slip past the sleeping dog or jump onto the beam above it.
 - **The Snowdrift Inn.** Duck under the hanging bells and take a running jump between split balconies.
 - **Lantern Lodge.** Cross behind the sweeping light or crouch behind a log crate, then climb up from the right.
-- **The Last Light.** Climb icy ledges to reach stockings on three levels and cocoa in the attic. Hold Sneak for grip.
+- **The Last Light.** Climb icy ledges to reach stockings on three levels and cocoa in the attic. Sneak for grip.
 
-Milk and cookies quiet Santa’s boots. Sherry makes Santa sway and slide. Beer blurs the room and mixes up parcels. Whisky combines heavier movement and visual effects with parcel mix-ups. A treat affects the following house. When Santa grabs the wrong parcel, check the stocking’s requested gift and swap using Q before delivering.
+Milk and cookies quiet Santa’s boots. Sherry makes Santa sway and slide. Beer blurs the room and mixes up parcels. Whisky combines heavier movement and visual effects with parcel mix-ups. A treat affects the following house. When Santa grabs the wrong parcel, check the stocking’s requested gift and use Q or Swap before delivering.
 
 Correct gifts earn 100 points and wrong ones earn 35. A finished house earns 50 points, with 50 extra for clearing it on the first attempt.

@@ -9,6 +9,7 @@ const playButton = select('play');
 const board = select('game');
 const overlay = select('overlay');
 const pauseButton = select('pause');
+const overviewButton = select('overview');
 const restartButton = select('restart');
 const soundButton = select('sound');
 const route = select('route');
@@ -16,11 +17,17 @@ const noise = select('noise');
 const objective = select('objective');
 const condition = select('condition');
 const parcel = select('parcel');
+const touchControls = select('touch-controls');
+const movementPad = select('movement-pad');
+const touchSneak = select('touch-sneak');
 const touchSwap = select('touch-swap');
 const touchDevice = matchMedia('(pointer: coarse)');
+const touchLayout = matchMedia('(pointer: coarse), (max-width: 620px)');
 let gameScene;
 let audio;
 let muted = true;
+let touchSneaking = false;
+let overview = false;
 
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -50,6 +57,17 @@ const heldKeys = new Map();
 const heldPointers = new Map();
 const oneShotActions = new Set(['jump', 'drop', 'interact', 'swap']);
 const pending = new Set();
+const directionButtons = [...movementPad.querySelectorAll('[data-action]')];
+
+function setTouchSneak(sneaking) {
+  touchSneaking = sneaking;
+  touchSneak.setAttribute('aria-pressed', String(sneaking));
+}
+
+function showHeldDirections() {
+  const directions = new Set(heldPointers.values());
+  for (const button of directionButtons) button.toggleAttribute('data-held', directions.has(button.dataset.action));
+}
 
 function queue(action) {
   if (oneShotActions.has(action)) pending.add(action);
@@ -57,7 +75,7 @@ function queue(action) {
 
 const input = {
   held(action) {
-    return [...heldKeys.values(), ...heldPointers.values()].includes(action);
+    return (action === 'sneak' && touchSneaking) || [...heldKeys.values(), ...heldPointers.values()].includes(action);
   },
   take(action) {
     return pending.delete(action);
@@ -66,6 +84,7 @@ const input = {
     heldKeys.clear();
     heldPointers.clear();
     pending.clear();
+    showHeldDirections();
   },
 };
 
@@ -104,16 +123,54 @@ for (const button of document.querySelectorAll('[data-action]')) {
     button.setPointerCapture(event.pointerId);
     const action = button.dataset.action;
     heldPointers.set(event.pointerId, action);
+    showHeldDirections();
     queue(action);
   });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    button.addEventListener(name, (event) => heldPointers.delete(event.pointerId));
+    button.addEventListener(name, (event) => {
+      if (heldPointers.delete(event.pointerId)) showHeldDirections();
+    });
   }
   button.addEventListener('click', (event) => {
-    if (event.detail === 0) queue(button.dataset.action);
+    if (event.detail === 0 && overlay.hidden) queue(button.dataset.action);
   });
 }
+movementPad.addEventListener('pointermove', (event) => {
+  if (!heldPointers.has(event.pointerId)) return;
+  const button = document.elementFromPoint(event.clientX, event.clientY)?.closest('button');
+  const action = directionButtons.includes(button) ? button.dataset.action : null;
+  if (heldPointers.get(event.pointerId) !== action) {
+    heldPointers.set(event.pointerId, action);
+    showHeldDirections();
+  }
+});
+touchSneak.addEventListener('click', () => {
+  if (overlay.hidden) setTouchSneak(!touchSneaking);
+});
 board.addEventListener('pointerdown', () => board.focus({ preventScroll: true }));
+
+function syncGameView() {
+  if (!gameScene || !board.clientHeight) return;
+  const mobile = touchLayout.matches;
+  const visibleWidth = mobile ? Math.round(board.clientWidth * HEIGHT / board.clientHeight) : WIDTH;
+  const canFollow = visibleWidth < WIDTH;
+  overviewButton.hidden = !canFollow;
+  gameScene.resizeView(canFollow && !overview ? visibleWidth : WIDTH);
+}
+
+const viewObserver = new ResizeObserver(syncGameView);
+touchLayout.addEventListener('change', () => {
+  if (!touchLayout.matches) setTouchSneak(false);
+  syncGameView();
+});
+overviewButton.addEventListener('click', () => {
+  if (!overlay.hidden) return;
+  overview = !overview;
+  overviewButton.setAttribute('aria-pressed', String(overview));
+  overviewButton.title = overview ? 'Follow Santa' : 'Show the whole house';
+  syncGameView();
+  board.focus({ preventScroll: true });
+});
 
 const soundProfiles = {
   jump: [130, 210, .07, .026, 'sine'],
@@ -191,8 +248,12 @@ const ui = {
   connect(scene) {
     gameScene = scene;
     restartButton.hidden = false;
+    if (this.isTouch()) board.setAttribute('aria-label', 'Game board. Use the on-screen controls to move, sneak, jump, and interact.');
+    viewObserver.observe(board);
+    syncGameView();
   },
   house(index, house, effect) {
+    setTouchSneak(false);
     select('house-count').replaceChildren(String(index + 1).padStart(2, '0') + ' ', label('/ ' + String(houses.length).padStart(2, '0')));
     setText(select('house-name'), house.name);
     setText(condition, effect.name);
@@ -269,6 +330,7 @@ const ui = {
     select('overlay-options').replaceChildren(button);
     overlay.hidden = false;
     board.inert = true;
+    touchControls.inert = true;
     setPause(gameScene.mode === 'paused');
     button.focus({ preventScroll: true });
   },
@@ -276,12 +338,14 @@ const ui = {
     const wasOpen = !overlay.hidden;
     overlay.hidden = true;
     board.inert = false;
+    touchControls.inert = false;
     setPause(false);
     if (wasOpen) board.focus({ preventScroll: true });
   },
 };
 
 playButton.addEventListener('click', () => {
+  document.body.classList.add('playing');
   titleScreen.hidden = true;
   gameScreen.hidden = false;
   window.scrollTo(0, 0);
