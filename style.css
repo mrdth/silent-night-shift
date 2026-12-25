@@ -112,6 +112,10 @@ h1 em { color: var(--rose); font-weight: 400; padding-right: .08em; }
 .stat { border-left: 1px solid var(--line); padding-left: 16px; }
 .stat-value { height: 17px; display: flex; align-items: center; gap: 6px; font: 700 14px var(--mono); white-space: nowrap; }
 .stat-value svg { width: 14px; height: 14px; color: var(--rose); }
+.present-stat { display: flex; gap: 13px; }
+.present-stat .stat-value { min-width: 5ch; }
+#carried-present { color: var(--mint); }
+.present-stat.mismatch #carried-present { color: var(--rose); }
 .score-stat .stat-value { color: var(--gold); }
 .noise { display: flex; align-items: center; gap: 3px; height: 17px; }
 .noise i { width: 8px; height: 9px; border-radius: 2px; background: #3a4353; }
@@ -237,6 +241,9 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
   .playing .micro { font-size: 9px; }
   .playing .stat { display: flex; align-items: center; gap: 5px; padding: 0; border: 0; }
   .playing .stat .micro { margin: 0; letter-spacing: .04em; }
+  .playing .hud-stats:has(.present-stat:not([hidden])) .stat:not(.present-stat) { display: grid; gap: 3px; }
+  .playing .stat.present-stat { gap: 10px; }
+  .playing .present-stat .micro { margin-bottom: 3px; }
   .playing .stat-value { font-size: 12px; }
   .playing .stat-value svg { display: none; }
   .playing .noise { gap: 2px; }

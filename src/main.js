@@ -18,6 +18,9 @@ const restartButton = select('restart');
 const soundButtons = document.querySelectorAll('[data-sound-toggle]');
 const route = select('route');
 const noise = select('noise');
+const presentStat = select('present-stat');
+const carriedPresent = select('carried-present');
+const neededPresent = select('needed-present');
 const interactionStatus = select('interaction-status');
 const rotateHint = select('rotate-hint');
 const touchControls = select('touch-controls');
@@ -317,6 +320,8 @@ const ui = {
     setTouchSneak(false);
     select('house-count').replaceChildren(String(index + 1).padStart(2, '0') + ' ', label('/ ' + String(houses.length).padStart(2, '0')));
     setText(select('house-name'), house.name);
+    presentStat.hidden = index < 2;
+    select('needed-present-stat').hidden = !effect.mixup;
     board.style.setProperty('--haze', `${effect.haze}px`);
     routeStops.forEach((stop, stopIndex) => {
       if (stopIndex === index) stop.setAttribute('aria-current', 'step');
@@ -344,6 +349,14 @@ const ui = {
         bar.classList.toggle('lit', level > index * 100 / noise.children.length);
       }
     }
+    const stocking = playing && target && target !== 'treat' ? target : null;
+    const carried = stocking ? gifts[stocking.parcel].name : '—';
+    const needed = stocking ? gifts[stocking.gift].name : '—';
+    if (!presentStat.hidden) {
+      setText(carriedPresent, carried);
+      setText(neededPresent, needed);
+      presentStat.classList.toggle('mismatch', carried !== needed);
+    }
     if (!playing) {
       setText(interactionStatus, '');
       return;
@@ -355,8 +368,9 @@ const ui = {
     } else if (target) {
       const swap = this.isTouch() ? 'Tap Swap' : 'Press Q';
       message = mixup
-        ? `Needs ${gifts[target.gift].name}. Holding ${gifts[target.parcel].name}. ${swap} to swap, or ${interact.toLowerCase()} to deliver.`
+        ? `Needs ${needed}. Holding ${carried}. ${swap} to swap, or ${interact.toLowerCase()} to deliver.`
         : `${interact} to fill this stocking.`;
+      if (!mixup && !presentStat.hidden) message += ` Holding ${carried}.`;
     } else if (ready) {
       message = `Stockings filled! ${treatHint}`;
     }

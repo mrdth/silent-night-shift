@@ -80,6 +80,10 @@
           <div class="hud-stats">
             <div class="stat" title="Stockings filled"><p class="micro">Stockings</p><div class="stat-value"><svg><use href="#i-gift"/></svg><span id="stockings">0 / 2</span></div></div>
             <div class="stat noise-stat"><p class="micro">Alert</p><div id="noise" class="noise" role="meter" aria-label="Household alert" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <div class="stat present-stat" id="present-stat" hidden>
+              <div><p class="micro">Carrying</p><span class="stat-value" id="carried-present">—</span></div>
+              <div id="needed-present-stat" hidden><p class="micro">Needs</p><span class="stat-value" id="needed-present">—</span></div>
+            </div>
             <div class="stat score-stat"><p class="micro">Score</p><strong id="score" class="stat-value">0000</strong></div>
           </div>
           <div class="hud-actions">

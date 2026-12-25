@@ -605,8 +605,7 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup) {
   if (target === 'treat') {
     caption(p, house.table.x, house.table.y - 39, prompt + '  TAKE TREAT');
   } else if (target && mixup) {
-    const label = `Needs ${gifts[target.gift].name} · Holding ${gifts[target.parcel].name}`;
-    caption(p, target.x, Math.max(46, target.y - 51), label, touch ? 'SWAP / USE' : 'Q  SWAP / E  DELIVER');
+    caption(p, target.x, target.y - 49, touch ? 'SWAP / USE' : 'Q  SWAP / E  DELIVER');
   } else if (target) {
     caption(p, target.x, target.y - 49, prompt + '  DELIVER');
   } else if (notice) {

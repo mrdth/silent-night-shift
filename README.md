@@ -26,6 +26,6 @@ Fill every stocking in a house, then visit its treat table. Sneak near sleepers 
 - **Lantern Lodge.** Cross behind the sweeping light or crouch behind a log crate, then climb up from the right.
 - **The Last Light.** Climb icy ledges to reach stockings on three levels and cocoa in the attic. Sneak for grip.
 
-Milk and cookies quiet Santa’s boots. Sherry makes Santa sway and slide. Beer blurs the room and mixes up parcels. Whisky combines heavier movement and visual effects with parcel mix-ups. A treat affects the following house. When Santa grabs the wrong parcel, check the stocking’s requested gift and use Q or Swap before delivering.
+Milk and cookies quiet Santa’s boots. Sherry makes Santa sway and slide. Beer blurs the room and mixes up parcels. Whisky combines heavier movement and visual effects with parcel mix-ups. A treat affects the following house. In houses 3–5, the HUD shows the carried present as Santa approaches a stocking. When parcels get mixed up, compare Carrying and Needs, then use Q or Swap before delivering.
 
 Correct gifts earn 100 points and wrong ones earn 35. A finished house earns 50 points, with 50 extra for clearing it on the first attempt.
