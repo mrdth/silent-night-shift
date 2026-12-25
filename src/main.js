@@ -210,7 +210,7 @@ const ui = {
     stop.classList.add('visited');
     stop.replaceChildren(icon('check'), houses[index].short);
   },
-  update({ count, required, alert: level, score, ready, target, mixup, notice, warning, hint, atticTreat, playing }) {
+  update({ count, required, alert: level, score, ready, target, mixup, notice, warning, hint, treatHint, playing }) {
     setText(select('stockings'), `${count} / ${required}`);
     setText(select('score'), String(score).padStart(4, '0'));
     if (noise.getAttribute('aria-valuenow') !== String(level)) {
@@ -239,7 +239,7 @@ const ui = {
     } else if (isWarning) {
       setText(objective, warning);
     } else if (ready) {
-      setText(objective, atticTreat ? 'Stockings filled! The cocoa is in the attic.' : 'Stockings filled! Take the treat at the table on the right.');
+      setText(objective, `Stockings filled! ${treatHint}`);
     } else if (notice) {
       setText(objective, notice.text.includes('WRONG') ? 'Wrong gift delivered. Earned 35 points.' : 'Gift delivered. Earned 100 points.');
     } else {

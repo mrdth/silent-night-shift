@@ -302,7 +302,7 @@ export class NightShift extends Phaser.Scene {
       notice: state.notice,
       warning: state.warning,
       hint: state.house.hint,
-      atticTreat: state.house.table.y !== GROUND,
+      treatHint: state.house.table.hint,
       playing: this.mode === 'playing',
     });
   }

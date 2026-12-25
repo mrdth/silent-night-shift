@@ -244,7 +244,7 @@ function sleeper(p, bed, house) {
 const fixtures = {
   cottage: {
     divider: 127, posts: [115, 350, 549],
-    windows: [[137, 64, 40, 39], [257, 61, 37, 38, false], [474, 48, 46, 35], [361, 150, 34, 30]],
+    windows: [[137, 64, 40, 39], [257, 61, 37, 38, false], [439, 48, 39, 35], [361, 150, 34, 30]],
     lamps: [[216, 81], [410, 64]], wreath: [328, 80], hearth: 432, tree: 137,
   },
   holly: {
