@@ -18,6 +18,8 @@
     <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7M3 5v6h6"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M8 4h7a5 5 0 0 1 5 5m-4-5h4v4"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
     <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></symbol>
     <symbol id="i-gift" viewBox="0 0 24 24"><path d="M3 9h18v4H3zM5 13v8h14v-8m-7-4v12m0-12H8a2.5 2.5 0 1 1 2.3-3.6zm0 0h4a2.5 2.5 0 1 0-2.3-3.6z"/></symbol>
@@ -86,6 +88,8 @@
         </header>
         <div class="playfield">
           <div id="game" tabindex="0" role="region" aria-label="Game board. Move with the arrow keys, jump with Space, hold Shift to sneak, and press E to interact."></div>
+          <div id="interaction-status" class="visually-hidden" role="status"></div>
+          <div id="rotate-hint" class="rotate-hint" role="status" hidden><svg aria-hidden="true"><use href="#i-rotate"/></svg> Rotate to landscape</div>
           <div id="touch-controls" class="touch-controls" role="group" aria-label="Touch controls">
             <div id="movement-pad" class="touch-pad movement-pad" role="group" aria-label="Movement">
               <button type="button" id="touch-sneak" class="sneak-toggle" aria-pressed="false"><span class="sneak-indicator" aria-hidden="true"></span>Sneak</button>
@@ -107,17 +111,14 @@
               <div id="overlay-options" class="overlay-options"></div>
               <div id="menu-actions" class="menu-actions" hidden>
                 <button class="toolbar-button" id="menu-sound" type="button" data-sound-toggle aria-label="Enable sound" aria-pressed="false"><svg aria-hidden="true"><use href="#i-muted"/></svg><span>Sound off</span></button>
+                <button class="toolbar-button" id="fullscreen" type="button"><svg aria-hidden="true"><use href="#i-fullscreen"/></svg><span>Fullscreen</span></button>
                 <button class="toolbar-button" id="overview" type="button" aria-label="Whole house view" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#i-map"/></svg><span>Whole house</span></button>
                 <button class="toolbar-button" id="menu-restart" type="button" aria-label="Restart route"><svg aria-hidden="true"><use href="#i-restart"/></svg><span>Restart</span></button>
+                <p id="fullscreen-feedback" class="menu-feedback" role="status" hidden>Fullscreen is unavailable here.</p>
               </div>
             </div>
           </div>
         </div>
-        <footer class="game-status">
-          <div class="objective"><span class="live-dot"></span><span id="objective" role="status">One stocking upstairs. Sneak on the creaky steps.</span></div>
-          <div id="parcel" class="parcel" hidden></div>
-          <div class="condition"><svg><use href="#i-cup"/></svg><span id="condition" title="Current treat effect">Steady on your feet</span></div>
-        </footer>
       </section>
 
       <div class="field-guide">

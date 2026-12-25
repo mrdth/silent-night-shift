@@ -76,7 +76,6 @@ export class NightShift extends Phaser.Scene {
       ready: false,
       noise: 0,
       alert: 0,
-      warning: '',
       score: 0,
       notice: null,
     };
@@ -206,9 +205,10 @@ export class NightShift extends Phaser.Scene {
     state.ready = state.beds.every((bed) => bed.delivered);
     state.notice = {
       text: correct ? '+100  NICE DELIVERY' : '+35  WRONG GIFT',
+      detail: state.ready ? state.house.table.hint : '',
       x: target.x,
       y: target.y - 49,
-      until: this.elapsed + 1.3,
+      until: this.elapsed + (state.ready ? 3 : 1.3),
     };
     this.sound.play(correct ? 'gift' : 'swap');
   }
@@ -293,7 +293,7 @@ export class NightShift extends Phaser.Scene {
     this.ui.dialog({
       kicker: 'Route paused',
       title: 'Taking a breather?',
-      copy: 'The stockings will be here when you’re ready.',
+      copy: this.state.ready ? this.state.house.table.hint : this.state.house.hint,
       action: 'Resume',
       next: () => this.togglePause(),
     });
@@ -310,9 +310,6 @@ export class NightShift extends Phaser.Scene {
       ready: state.ready,
       target: state.target,
       mixup: this.effect.mixup,
-      notice: state.notice,
-      warning: state.warning,
-      hint: state.house.hint,
       treatHint: state.house.table.hint,
       playing: this.mode === 'playing',
     });
@@ -321,7 +318,7 @@ export class NightShift extends Phaser.Scene {
   renderFrame() {
     this.followSanta();
     drawFrame(this.foreground.context, this.state, this.elapsed * 1000,
-      this.reducedMotion.matches, this.ui.isTouch());
+      this.reducedMotion.matches, this.ui.isTouch(), this.effect.mixup);
     this.foreground.refresh();
   }
 }

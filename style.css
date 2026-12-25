@@ -18,6 +18,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 body {
   margin: 0;
   min-width: 300px;
@@ -119,18 +120,28 @@ h1 em { color: var(--rose); font-weight: 400; padding-right: .08em; }
 .noise .lit:nth-child(n+7) { background: var(--rose); }
 
 .playfield { position: relative; background: #131c31; }
+#game-screen:is(:fullscreen, :-webkit-full-screen) { width: 100%; height: 100%; overflow: auto; background: var(--ink); }
 #game { display: block; width: 100%; aspect-ratio: 576 / 236; overflow: hidden; touch-action: none; }
 #game canvas { width: 100% !important; height: 100% !important; display: block; object-fit: contain; image-rendering: pixelated; filter: blur(var(--haze, 0)); }
-.game-status { min-height: 42px; display: flex; align-items: center; gap: 12px; padding: 8px 17px; border-top: 1px solid #ffffff19; font-size: 12px; color: #e4dfd6; }
-.objective, .condition { display: flex; align-items: center; gap: 8px; }
-.live-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #a9d6b4; box-shadow: 0 0 10px #a9d6b44d; }
-.warning .live-dot { background: var(--gold); box-shadow: 0 0 10px #e0b97665; }
-.condition { flex: none; margin-left: auto; color: #d6bea2; font: 11px var(--mono); }
-.condition svg { width: 15px; height: 15px; color: var(--gold); }
-.parcel { flex: none; color: #dfd6c8; margin-left: auto; padding: 3px 6px; border: 1px solid #ffffff23; border-radius: 4px; font: 10px var(--mono); }
-.parcel + .condition { margin-left: 0; }
-.parcel[hidden] + .condition { margin-left: auto; }
-.parcel.wrong { color: var(--rose); border-color: #a75f55; }
+.rotate-hint {
+  position: absolute;
+  z-index: 1;
+  inset: 10px 10px auto;
+  width: fit-content;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #7c6970;
+  border-radius: 8px;
+  background: #252135f2;
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.rotate-hint svg { color: var(--gold); }
 .touch-controls { display: none; }
 
 .overlay { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; padding: 10px; background: #0c111cbd; backdrop-filter: blur(2px); }
@@ -141,7 +152,8 @@ h1 em { color: var(--rose); font-weight: 400; padding-right: .08em; }
 .overlay-options { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: clamp(6px, 1.5vw, 16px); }
 .menu-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .menu-actions .toolbar-button { min-height: 44px; }
-.menu-actions .toolbar-button span { display: inline; }
+.menu-actions .toolbar-button:disabled { opacity: .68; cursor: default; }
+.menu-feedback { flex: 1 0 100%; color: var(--rose); font-size: 12px; }
 .primary-button { padding: 7px 12px; border: 1px solid #c8806e; border-radius: 5px; color: #280e16; background: #f0907e; font-size: 12px; font-weight: 700; cursor: pointer; }
 .primary-button:hover { background: #ffd2ab; }
 
@@ -201,10 +213,6 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
   .noise i { width: 4px; height: 7px; }
   .icon-button { width: 25px; height: 27px; }
   .icon-button svg { width: 13px; height: 13px; }
-  .game-status { padding: 5px 7px; flex-wrap: wrap; gap: 5px 8px; font-size: 10px; }
-  .condition { font-size: 9px; }
-  .condition svg { width: 12px; height: 12px; }
-  .parcel { font-size: 8px; }
   .route li { padding-inline: 2px; font-size: 9px; }
   .route svg { display: none; }
 }
@@ -249,10 +257,6 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
   .playing .pause-button[aria-expanded="true"] { border-color: #a27868; background: #45343f; }
   .playing .pause-button svg { width: 16px; height: 16px; }
   .playing #game { height: clamp(216px, 44vh, 404px); height: clamp(216px, 44svh, 404px); aspect-ratio: auto; }
-  .playing .game-status { min-height: 47px; padding: 7px 10px; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
-  .playing .objective { flex: 1 0 100%; }
-  .playing .condition { margin-left: auto; font-size: 10px; }
-  .playing .parcel { margin-left: 0; font-size: 10px; }
   .playing .overlay .primary-button { min-height: 44px; min-width: 100px; font-size: 14px; }
 
   .touch-controls {
@@ -321,9 +325,12 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
       border: 0;
       border-radius: 0;
     }
-    .playing .playfield, .playing #game { height: 100%; }
-    .playing .game-hud, .playing .game-status { position: absolute; z-index: 1; pointer-events: none; }
+    .playing .playfield, .playing #game, #game-screen:is(:fullscreen, :-webkit-full-screen) .game-frame { height: 100%; }
+    .rotate-hint { display: none; }
     .playing .game-hud {
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
       display: flex;
       top: max(7px, env(safe-area-inset-top));
       left: max(8px, env(safe-area-inset-left));
@@ -331,7 +338,7 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
       min-height: 0;
       padding: 0;
     }
-    .playing .house-heading, .playing .hud-stats, .playing .game-status {
+    .playing .house-heading, .playing .hud-stats {
       border: 1px solid #6d637052;
       border-radius: 8px;
       background: #171e2dea;
@@ -341,15 +348,6 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
     .playing .house-heading h2 { font-size: clamp(15px, 2.5vw, 20px); }
     .playing .hud-stats { gap: clamp(6px, 1.5vw, 15px); margin-left: auto; padding: 7px 8px; }
     .playing .hud-actions { pointer-events: auto; }
-    .playing .game-status {
-      inset: auto max(8px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-      width: fit-content;
-      min-height: 0;
-      margin-inline: auto;
-      padding: 4px 9px;
-      font-size: 11px;
-    }
-    .playing .objective { flex: 0 1 auto; }
   }
 }
 @media (prefers-reduced-motion: reduce) {

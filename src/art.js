@@ -562,19 +562,24 @@ function snow(p, time) {
   }
 }
 
-function caption(p, x, y, message) {
+function caption(p, x, y, message, detail = '') {
   const { ctx, rect } = p;
   ctx.font = 'bold 7px monospace';
-  const width = Math.ceil(ctx.measureText(message).width) + 10;
+  const width = Math.ceil(Math.max(ctx.measureText(message).width, ctx.measureText(detail).width)) + 10;
+  const height = detail ? 21 : 12;
   x = Math.min(WIDTH - width / 2 - 2, Math.max(width / 2 + 2, x));
-  rect(x - width / 2, y - 10, width, 12, '#282133');
-  rect(x - width / 2, y + 2, width, 1, '#d39578');
+  rect(x - width / 2, y - 10, width, height, '#282133');
+  rect(x - width / 2, y - 10 + height, width, 1, '#d39578');
   ctx.fillStyle = '#fff2d6';
   ctx.textAlign = 'center';
   ctx.fillText(message, Math.round(x), y - 2);
+  if (detail) {
+    ctx.fillStyle = '#e0b976';
+    ctx.fillText(detail, Math.round(x), y + 7);
+  }
 }
 
-export function drawFrame(ctx, state, time, reducedMotion, touch) {
+export function drawFrame(ctx, state, time, reducedMotion, touch, mixup) {
   const { house, hazards, beds, ready, target, player, sneak, notice } = state;
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   const p = painter(ctx);
@@ -597,9 +602,16 @@ export function drawFrame(ctx, state, time, reducedMotion, touch) {
   santa(p, player, time, sneak);
   if (hazards.watch) logCrates(p, hazards.watch.cover);
   const prompt = touch ? 'USE' : 'E';
-  if (notice) caption(p, notice.x, notice.y, notice.text);
-  else if (target === 'treat') caption(p, house.table.x, house.table.y - 39, prompt + '  TAKE TREAT');
-  else if (target) caption(p, target.x, target.y - 49, prompt + '  DELIVER');
+  if (target === 'treat') {
+    caption(p, house.table.x, house.table.y - 39, prompt + '  TAKE TREAT');
+  } else if (target && mixup) {
+    const label = `Needs ${gifts[target.gift].name} · Holding ${gifts[target.parcel].name}`;
+    caption(p, target.x, Math.max(46, target.y - 51), label, touch ? 'SWAP / USE' : 'Q  SWAP / E  DELIVER');
+  } else if (target) {
+    caption(p, target.x, target.y - 49, prompt + '  DELIVER');
+  } else if (notice) {
+    caption(p, notice.x, Math.max(46, notice.y), notice.text, notice.detail);
+  }
 }
 
 export function drawTitle(ctx, house) {

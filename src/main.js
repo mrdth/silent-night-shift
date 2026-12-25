@@ -8,24 +8,25 @@ const gameScreen = select('game-screen');
 const playButton = select('play');
 const board = select('game');
 const overlay = select('overlay');
-const overlayCard = overlay.querySelector('[role="dialog"]');
 const overlayCopy = select('overlay-copy');
 const menuActions = select('menu-actions');
 const pauseButton = select('pause');
+const fullscreenButton = select('fullscreen');
+const fullscreenFeedback = select('fullscreen-feedback');
 const overviewButton = select('overview');
 const restartButton = select('restart');
 const soundButtons = document.querySelectorAll('[data-sound-toggle]');
 const route = select('route');
 const noise = select('noise');
-const objective = select('objective');
-const condition = select('condition');
-const parcel = select('parcel');
+const interactionStatus = select('interaction-status');
+const rotateHint = select('rotate-hint');
 const touchControls = select('touch-controls');
 const movementPad = select('movement-pad');
 const touchSneak = select('touch-sneak');
 const touchSwap = select('touch-swap');
 const touchDevice = matchMedia('(pointer: coarse)');
 const touchLayout = matchMedia('(pointer: coarse), (max-width: 620px)');
+const portrait = matchMedia('(orientation: portrait)');
 let gameScene;
 let audio;
 let muted = true;
@@ -94,6 +95,7 @@ const input = {
 window.addEventListener('keydown', (event) => {
   if (!gameScene || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.code === 'Escape') {
+    if (isFullscreen()) return;
     event.preventDefault();
     if (!event.repeat) gameScene.togglePause();
     return;
@@ -163,6 +165,46 @@ function syncGameView() {
   overviewButton.hidden = !canFollow;
   gameScene.resizeView(canFollow && !overview ? visibleWidth : WIDTH);
 }
+
+function isFullscreen() {
+  return (document.fullscreenElement ?? document.webkitFullscreenElement) === gameScreen;
+}
+
+function canFullscreen() {
+  return (document.fullscreenEnabled && !!gameScreen.requestFullscreen) ||
+    (document.webkitFullscreenEnabled && !!gameScreen.webkitRequestFullscreen);
+}
+
+function syncFullscreen() {
+  const active = isFullscreen();
+  fullscreenButton.disabled = !active && !canFullscreen();
+  setText(fullscreenButton.querySelector('span'), active ? 'Exit fullscreen' :
+    fullscreenButton.disabled ? 'Fullscreen unavailable' : 'Fullscreen');
+  syncGameView();
+}
+
+async function toggleFullscreen(showError = false) {
+  fullscreenFeedback.hidden = true;
+  try {
+    if (isFullscreen()) {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.webkitExitFullscreen();
+    } else if (document.fullscreenEnabled && gameScreen.requestFullscreen) {
+      await gameScreen.requestFullscreen({ navigationUI: 'hide' });
+    } else {
+      await gameScreen.webkitRequestFullscreen();
+    }
+  } catch {
+    fullscreenFeedback.hidden = !showError;
+  }
+  syncFullscreen();
+}
+
+fullscreenButton.addEventListener('click', () => toggleFullscreen(true));
+for (const event of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(event, syncFullscreen);
+portrait.addEventListener('change', () => {
+  if (!portrait.matches) rotateHint.hidden = true;
+});
 
 const viewObserver = new ResizeObserver(syncGameView);
 touchLayout.addEventListener('change', () => {
@@ -256,9 +298,7 @@ function setPause(paused) {
   if (mobile) pauseButton.replaceChildren(icon('menu'), label('Menu'));
   else pauseButton.replaceChildren(icon(paused ? 'play' : 'pause'));
   menuActions.hidden = !showMenu;
-  overlayCopy.hidden = showMenu;
-  if (showMenu) overlayCard.removeAttribute('aria-describedby');
-  else overlayCard.setAttribute('aria-describedby', 'overlay-copy');
+  fullscreenFeedback.hidden = true;
   if (paused) setText(select('overlay-title'), showMenu ? 'Game menu' : 'Taking a breather?');
 }
 
@@ -271,14 +311,12 @@ const ui = {
     restartButton.hidden = false;
     if (this.isTouch()) board.setAttribute('aria-label', 'Game board. Use the on-screen controls to move, sneak, jump, and interact.');
     viewObserver.observe(board);
-    syncGameView();
+    syncFullscreen();
   },
   house(index, house, effect) {
     setTouchSneak(false);
     select('house-count').replaceChildren(String(index + 1).padStart(2, '0') + ' ', label('/ ' + String(houses.length).padStart(2, '0')));
     setText(select('house-name'), house.name);
-    setText(condition, effect.name);
-    condition.title = effect.message || 'Current treat effect';
     board.style.setProperty('--haze', `${effect.haze}px`);
     routeStops.forEach((stop, stopIndex) => {
       if (stopIndex === index) stop.setAttribute('aria-current', 'step');
@@ -297,7 +335,7 @@ const ui = {
     stop.classList.add('visited');
     stop.replaceChildren(icon('check'), houses[index].short);
   },
-  update({ count, required, alert: level, score, ready, target, mixup, notice, warning, hint, treatHint, playing }) {
+  update({ count, required, alert: level, score, ready, target, mixup, treatHint, playing }) {
     setText(select('stockings'), `${count} / ${required}`);
     setText(select('score'), String(score).padStart(4, '0'));
     if (noise.getAttribute('aria-valuenow') !== String(level)) {
@@ -306,40 +344,30 @@ const ui = {
         bar.classList.toggle('lit', level > index * 100 / noise.children.length);
       }
     }
-    const showParcel = playing && mixup && target && target !== 'treat';
-    const interact = this.isTouch() ? 'Tap Use' : 'Press E';
-    parcel.hidden = !showParcel;
-    if (showParcel) {
-      const swap = this.isTouch() ? 'tap Swap' : 'Q to swap';
-      setText(parcel, `Holding ${gifts[target.parcel].name} · ${swap}`);
-      parcel.classList.toggle('wrong', target.parcel !== target.gift);
-    }
-
-    const isWarning = playing && !!warning && !target;
-    objective.parentElement.classList.toggle('warning', isWarning);
     if (!playing) {
-      setText(objective, level >= 100 ? 'Santa was caught.' : 'House complete.');
-    } else if (target === 'treat') {
-      setText(objective, `${interact} to take the treat.`);
-    } else if (target) {
-      setText(objective, mixup ? `${interact} to deliver. This stocking needs ${gifts[target.gift].name}.` : `${interact} to fill this stocking.`);
-    } else if (isWarning) {
-      setText(objective, warning);
-    } else if (ready) {
-      setText(objective, `Stockings filled! ${treatHint}`);
-    } else if (notice) {
-      setText(objective, notice.text.includes('WRONG') ? 'Wrong gift delivered. Earned 35 points.' : 'Gift delivered. Earned 100 points.');
-    } else {
-      setText(objective, hint);
+      setText(interactionStatus, '');
+      return;
     }
+    const interact = this.isTouch() ? 'Tap Use' : 'Press E';
+    let message = '';
+    if (target === 'treat') {
+      message = `${interact} to take the treat.`;
+    } else if (target) {
+      const swap = this.isTouch() ? 'Tap Swap' : 'Press Q';
+      message = mixup
+        ? `Needs ${gifts[target.gift].name}. Holding ${gifts[target.parcel].name}. ${swap} to swap, or ${interact.toLowerCase()} to deliver.`
+        : `${interact} to fill this stocking.`;
+    } else if (ready) {
+      message = `Stockings filled! ${treatHint}`;
+    }
+    setText(interactionStatus, message);
   },
   complete() {
-    setText(objective, 'Route complete. All five houses visited.');
-    setText(condition, 'Hot cocoa · route complete');
     for (const stop of routeStops) stop.removeAttribute('aria-current');
   },
   dialog({ kicker, title, copy, action, next }) {
     input.clear();
+    rotateHint.hidden = true;
     setText(select('overlay-kicker'), kicker);
     setText(select('overlay-title'), title);
     setText(overlayCopy, copy);
@@ -371,6 +399,13 @@ playButton.addEventListener('click', () => {
   gameScreen.hidden = false;
   window.scrollTo(0, 0);
   board.focus({ preventScroll: true });
+  if (touchDevice.matches) {
+    if (canFullscreen()) toggleFullscreen();
+    if (portrait.matches) {
+      rotateHint.hidden = false;
+      window.setTimeout(() => { rotateHint.hidden = true; }, 3500);
+    }
+  }
 
   const game = new Phaser.Game({
     type: Phaser.CANVAS,

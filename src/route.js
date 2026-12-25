@@ -21,7 +21,7 @@ export const effects = {
 const deck = (x, y, w, style = 'shelf') => ({ x, y, w, style });
 const bed = (x, y, gift, direction = 1) => ({ x, y, gift, direction });
 const zone = (x, y, w) => ({ x, y, w });
-const table = (x, y = GROUND, hint = 'Take the treat at the table on the right.') => ({ x, y, hint });
+const table = (x, y = GROUND, hint = 'Treat table on the right.') => ({ x, y, hint });
 
 const stair = Array.from({ length: 8 }, (_, index) =>
   deck(228 + 16 * index, GROUND - 12 * (index + 1), 16, 'stair'));
@@ -33,7 +33,7 @@ export const houses = [
     hint: 'One stocking upstairs. Sneak on the creaky steps.',
     layout: [...stair, deck(356, 125, 127, 'loft')],
     beds: [bed(164, GROUND, 0), bed(405, 125, 1)],
-    table: table(530, GROUND, 'Walk off the right edge of the loft to reach the treat table.'),
+    table: table(530, GROUND, 'Walk off the right edge of the loft for treats.'),
     walls: ['#2b324d', '#3b2b40'], warm: '#ffb16a', seed: 24,
   },
   {

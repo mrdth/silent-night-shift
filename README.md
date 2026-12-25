@@ -16,7 +16,7 @@ Run `npm start` and open [http://127.0.0.1:4173](http://127.0.0.1:4173). Phaser 
 | Q | Swap parcels when Santa mixes them up |
 | Esc | Pause or resume |
 
-On a touchscreen, play in landscape for the largest view. Hold either arrow on the left to move, tap Sneak to toggle it, and use the right-side buttons with your other thumb. Open Menu to pause, toggle sound, restart the route, or switch to the whole-house view when the camera is following Santa.
+On a touchscreen, Play starts fullscreen where the browser supports it. Rotate to landscape for the widest view. Hold either arrow on the left to move, tap Sneak to toggle it, and use the right-side buttons with your other thumb. Open Menu to pause, change fullscreen or sound, restart the route, or switch to the whole-house view when the camera is following Santa.
 
 Fill every stocking in a house, then visit its treat table. Sneak near sleepers to quiet footsteps and soften landings. The Alert meter tracks noise, the dog, and the sweeping light. If Santa gets caught, retry that house.
 
