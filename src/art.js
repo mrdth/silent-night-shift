@@ -601,3 +601,13 @@ export function drawFrame(ctx, state, time, reducedMotion, touch) {
   else if (target === 'treat') caption(p, house.table.x, house.table.y - 39, prompt + '  TAKE TREAT');
   else if (target) caption(p, target.x, target.y - 49, prompt + '  DELIVER');
 }
+
+export function drawTitle(ctx, house) {
+  drawHouse(ctx, house);
+  const p = painter(ctx);
+  snow(p, 0);
+  refreshments(p, house, false, 0);
+  for (const bed of house.beds) stocking(p, bed, 0, false);
+  const loftBed = house.beds.at(-1);
+  santa(p, { x: loftBed.x - 29, y: loftBed.y, facing: 1 }, 0, true);
+}

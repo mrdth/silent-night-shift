@@ -1,7 +1,11 @@
+import { drawTitle } from './art.js';
 import { NightShift } from './game.js';
 import { gifts, HEIGHT, houses, WIDTH } from './route.js';
 
 const select = (id) => document.getElementById(id);
+const titleScreen = select('title-screen');
+const gameScreen = select('game-screen');
+const playButton = select('play');
 const board = select('game');
 const overlay = select('overlay');
 const pauseButton = select('pause');
@@ -156,7 +160,7 @@ soundButton.addEventListener('click', async () => {
   soundButton.setAttribute('aria-label', muted ? 'Enable sound' : 'Mute sound');
   soundButton.replaceChildren(icon(muted ? 'muted' : 'sound'), label(muted ? 'Sound off' : 'Sound on'));
   if (!muted) sound.play('swap');
-  board.focus({ preventScroll: true });
+  if (!gameScreen.hidden) board.focus({ preventScroll: true });
 });
 pauseButton.addEventListener('click', () => gameScene?.togglePause());
 restartButton.addEventListener('click', () => {
@@ -186,6 +190,7 @@ const ui = {
   },
   connect(scene) {
     gameScene = scene;
+    restartButton.hidden = false;
   },
   house(index, house, effect) {
     select('house-count').replaceChildren(String(index + 1).padStart(2, '0') + ' ', label('/ ' + String(houses.length).padStart(2, '0')));
@@ -276,17 +281,27 @@ const ui = {
   },
 };
 
-const game = new Phaser.Game({
-  type: Phaser.CANVAS,
-  parent: board,
-  width: WIDTH,
-  height: HEIGHT,
-  pixelArt: true,
-  roundPixels: true,
-  banner: false,
-  audio: { noAudio: true },
-  input: { keyboard: false, mouse: false, touch: false },
-  fps: { target: 60 },
-});
+playButton.addEventListener('click', () => {
+  titleScreen.hidden = true;
+  gameScreen.hidden = false;
+  window.scrollTo(0, 0);
+  board.focus({ preventScroll: true });
 
-game.scene.add('night-shift', NightShift, true, { input, ui, sound });
+  const game = new Phaser.Game({
+    type: Phaser.CANVAS,
+    parent: board,
+    width: WIDTH,
+    height: HEIGHT,
+    pixelArt: true,
+    roundPixels: true,
+    banner: false,
+    audio: { noAudio: true },
+    input: { keyboard: false, mouse: false, touch: false },
+    fps: { target: 60 },
+  });
+
+  game.scene.add('night-shift', NightShift, true, { input, ui, sound });
+}, { once: true });
+
+drawTitle(select('title-art').getContext('2d'), houses[0]);
+playButton.disabled = false;
