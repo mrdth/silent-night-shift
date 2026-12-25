@@ -2,6 +2,8 @@
 
 A five-house Christmas Eve stealth platformer built with Phaser 3.
 
+[Play Silent Night Shift](https://mrdth.github.io/silent-night-shift/)
+
 Run `npm start` and open [http://127.0.0.1:4173](http://127.0.0.1:4173). Phaser is bundled locally, so the game runs without installing npm dependencies.
 
 | Control | Action |
