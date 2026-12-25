@@ -1,0 +1,285 @@
+import { NightShift } from './game.js';
+import { gifts, HEIGHT, houses, WIDTH } from './route.js';
+
+const select = (id) => document.getElementById(id);
+const board = select('game');
+const overlay = select('overlay');
+const pauseButton = select('pause');
+const restartButton = select('restart');
+const soundButton = select('sound');
+const route = select('route');
+const noise = select('noise');
+const objective = select('objective');
+const condition = select('condition');
+const parcel = select('parcel');
+const touchSwap = select('touch-swap');
+const touchDevice = matchMedia('(pointer: coarse)');
+let gameScene;
+let audio;
+let muted = true;
+
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', '#i-' + name);
+  svg.append(use);
+  return svg;
+}
+
+const routeStops = houses.map((house) => {
+  const stop = document.createElement('li');
+  stop.title = house.name;
+  stop.append(icon('house'), house.short);
+  route.append(stop);
+  return stop;
+});
+
+const keyActions = new Map([
+  ['ArrowLeft', 'left'], ['KeyA', 'left'],
+  ['ArrowRight', 'right'], ['KeyD', 'right'],
+  ['Space', 'jump'], ['ArrowUp', 'jump'], ['KeyW', 'jump'],
+  ['ShiftLeft', 'sneak'], ['ShiftRight', 'sneak'], ['KeyS', 'sneak'],
+  ['ArrowDown', 'down'], ['KeyE', 'interact'], ['KeyQ', 'swap'],
+]);
+const heldKeys = new Map();
+const heldPointers = new Map();
+const oneShotActions = new Set(['jump', 'interact', 'swap']);
+const pending = new Set();
+
+function queue(action) {
+  if (oneShotActions.has(action)) pending.add(action);
+}
+
+const input = {
+  held(action) {
+    return [...heldKeys.values(), ...heldPointers.values()].includes(action);
+  },
+  take(action) {
+    return pending.delete(action);
+  },
+  clear() {
+    heldKeys.clear();
+    heldPointers.clear();
+    pending.clear();
+  },
+};
+
+window.addEventListener('keydown', (event) => {
+  if (!gameScene || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.code === 'Escape') {
+    event.preventDefault();
+    if (!event.repeat) gameScene.togglePause();
+    return;
+  }
+
+  if (!overlay.hidden) {
+    if (event.code === 'Tab') {
+      event.preventDefault();
+      select('overlay-options').querySelector('button')?.focus();
+    }
+    return;
+  }
+  if (event.target instanceof HTMLButtonElement) return;
+  const action = keyActions.get(event.code);
+  if (!action) return;
+  event.preventDefault();
+  if (event.repeat) return;
+  heldKeys.set(event.code, action);
+  queue(action);
+});
+window.addEventListener('keyup', (event) => heldKeys.delete(event.code));
+window.addEventListener('blur', () => input.clear());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) input.clear();
+});
+for (const button of document.querySelectorAll('[data-action]')) {
+  button.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || !overlay.hidden) return;
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    const action = button.dataset.action;
+    heldPointers.set(event.pointerId, action);
+    queue(action);
+  });
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    button.addEventListener(name, (event) => heldPointers.delete(event.pointerId));
+  }
+  button.addEventListener('click', (event) => {
+    if (event.detail === 0) queue(button.dataset.action);
+  });
+}
+board.addEventListener('pointerdown', () => board.focus({ preventScroll: true }));
+
+const soundProfiles = {
+  jump: [130, 210, .07, .026, 'sine'],
+  land: [73, 38, .085, .09, 'triangle'],
+  softLand: [73, 38, .07, .025, 'sine'],
+  swap: [370, 280, .07, .055, 'triangle'],
+  gift: [630, 940, .16, .066, 'sine'],
+  treat: [430, 710, .26, .07, 'sine'],
+  caught: [180, 67, .32, .08, 'triangle'],
+};
+const sound = {
+  play(name) {
+    if (muted || !audio || audio.state !== 'running') return;
+    const [start, end, seconds, volume, type] = soundProfiles[name];
+    const now = audio.currentTime;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(start, now);
+    oscillator.frequency.exponentialRampToValueAtTime(end, now + seconds);
+    gain.gain.setValueAtTime(.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + .015);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + seconds);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start(now);
+    oscillator.stop(now + seconds);
+  },
+};
+
+soundButton.addEventListener('click', async () => {
+  muted = !muted;
+  if (!muted) {
+    try {
+      audio ??= new AudioContext();
+      await audio.resume();
+    } catch {
+      muted = true;
+    }
+  }
+  soundButton.setAttribute('aria-pressed', String(!muted));
+  soundButton.setAttribute('aria-label', muted ? 'Enable sound' : 'Mute sound');
+  soundButton.replaceChildren(icon(muted ? 'muted' : 'sound'), label(muted ? 'Sound off' : 'Sound on'));
+  if (!muted) sound.play('swap');
+  board.focus({ preventScroll: true });
+});
+pauseButton.addEventListener('click', () => gameScene?.togglePause());
+restartButton.addEventListener('click', () => {
+  gameScene?.restartRoute();
+  board.focus({ preventScroll: true });
+});
+
+function label(value) {
+  const node = document.createElement('span');
+  node.textContent = value;
+  return node;
+}
+
+function setText(node, value) {
+  if (node.textContent !== value) node.textContent = value;
+}
+
+function setPause(paused) {
+  pauseButton.setAttribute('aria-label', paused ? 'Resume game' : 'Pause game');
+  pauseButton.title = paused ? 'Resume (Esc)' : 'Pause (Esc)';
+  pauseButton.replaceChildren(icon(paused ? 'play' : 'pause'));
+}
+
+const ui = {
+  isTouch() {
+    return touchDevice.matches;
+  },
+  connect(scene) {
+    gameScene = scene;
+  },
+  house(index, house, effect) {
+    select('house-count').replaceChildren(String(index + 1).padStart(2, '0') + ' ', label('/ ' + String(houses.length).padStart(2, '0')));
+    setText(select('house-name'), house.name);
+    setText(condition, effect.name);
+    condition.title = effect.message || 'Current treat effect';
+    board.style.setProperty('--haze', `${effect.haze}px`);
+    routeStops.forEach((stop, stopIndex) => {
+      if (stopIndex === index) stop.setAttribute('aria-current', 'step');
+      else stop.removeAttribute('aria-current');
+    });
+    touchSwap.hidden = !effect.mixup;
+  },
+  resetRoute() {
+    for (const [index, stop] of routeStops.entries()) {
+      stop.classList.remove('visited');
+      stop.replaceChildren(icon('house'), houses[index].short);
+    }
+  },
+  visit(index) {
+    const stop = routeStops[index];
+    stop.classList.add('visited');
+    stop.replaceChildren(icon('check'), houses[index].short);
+  },
+  update({ count, required, noise: level, score, ready, target, mixup, notice, playing }) {
+    setText(select('stockings'), `${count} / ${required}`);
+    setText(select('score'), String(score).padStart(4, '0'));
+    if (noise.getAttribute('aria-valuenow') !== String(level)) {
+      noise.setAttribute('aria-valuenow', String(level));
+      for (const [index, bar] of Array.from(noise.children).entries()) {
+        bar.classList.toggle('lit', level > index * 100 / noise.children.length);
+      }
+    }
+    const showParcel = playing && mixup && target && target !== 'treat';
+    const interact = this.isTouch() ? 'Tap Use' : 'Press E';
+    parcel.hidden = !showParcel;
+    if (showParcel) {
+      const swap = this.isTouch() ? 'tap Swap' : 'Q to swap';
+      setText(parcel, `Holding ${gifts[target.parcel].name} · ${swap}`);
+      parcel.classList.toggle('wrong', target.parcel !== target.gift);
+    }
+
+    if (!playing) {
+      setText(objective, level >= 100 ? 'The household woke up.' : 'House complete.');
+    } else if (target === 'treat') {
+      setText(objective, `${interact} to take the treat.`);
+    } else if (target) {
+      setText(objective, mixup ? `${interact} to deliver. This stocking needs ${gifts[target.gift].name}.` : `${interact} to fill this stocking.`);
+    } else if (ready) {
+      setText(objective, 'Stockings filled! Take the treat at the table on the right.');
+    } else if (notice) {
+      setText(objective, notice.text.includes('WRONG') ? 'Wrong gift delivered. Earned 35 points.' : 'Gift delivered. Earned 100 points.');
+    } else {
+      setText(objective, `Deliver presents to ${required === 2 ? 'both' : 'all three'} stockings.`);
+    }
+  },
+  complete() {
+    setText(objective, 'Route complete. All five houses visited.');
+    setText(condition, 'Hot cocoa · route complete');
+    for (const stop of routeStops) stop.removeAttribute('aria-current');
+  },
+  dialog({ kicker, title, copy, action, next }) {
+    input.clear();
+    setText(select('overlay-kicker'), kicker);
+    setText(select('overlay-title'), title);
+    setText(select('overlay-copy'), copy);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'primary-button';
+    button.textContent = action;
+    button.addEventListener('click', next, { once: true });
+    select('overlay-options').replaceChildren(button);
+    overlay.hidden = false;
+    board.inert = true;
+    setPause(gameScene.mode === 'paused');
+    button.focus({ preventScroll: true });
+  },
+  closeDialog() {
+    const wasOpen = !overlay.hidden;
+    overlay.hidden = true;
+    board.inert = false;
+    setPause(false);
+    if (wasOpen) board.focus({ preventScroll: true });
+  },
+};
+
+const game = new Phaser.Game({
+  type: Phaser.CANVAS,
+  parent: board,
+  width: WIDTH,
+  height: HEIGHT,
+  pixelArt: true,
+  roundPixels: true,
+  banner: false,
+  audio: { noAudio: true },
+  input: { keyboard: false, mouse: false, touch: false },
+  fps: { target: 60 },
+});
+
+game.scene.add('night-shift', NightShift, true, { input, ui, sound });
