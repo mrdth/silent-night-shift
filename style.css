@@ -467,3 +467,107 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
   #cat-photo canvas { width: min(100%, 320px); height: auto; margin-inline: auto; }
   .overlay { overflow: auto; align-items: safe center; }
 }
+
+/* Ghost races */
+.races-button { color: #b0edff; background: #1a3347; border-color: #47758d; font-weight: 700; }
+.races-button:hover { background: #244c62; border-color: #8bdff4; }
+#races { min-height: 48px; padding-inline: 16px; font-size: 14px; }
+#races svg { width: 18px; height: 18px; }
+.title-actions { flex-wrap: wrap; gap: 12px; }
+.route-score { margin-left: 6px; }
+#race-picker {
+  width: min(1000px, 95vw);
+  max-width: none;
+  max-height: 96dvh;
+  box-sizing: border-box;
+  background: linear-gradient(160deg, #22384c, #161e2c 44%, #141826);
+  color: var(--paper);
+  padding: clamp(12px, 2vw, 26px);
+  border: 1px solid #54697d;
+  border-radius: 14px;
+  box-shadow: 0 20px 80px #070a15aa;
+  overscroll-behavior: contain;
+}
+#race-picker::backdrop { background: #080d1bd9; backdrop-filter: blur(4px); }
+#race-picker header, #race-picker footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#picker-title { display: flex; align-items: center; gap: 10px; font: bold clamp(22px, 3.5vw, 36px)/1 var(--serif); letter-spacing: -.035em; }
+#picker-title svg { width: 1em; height: 1em; color: #8edff7; }
+#close-picker { width: 38px; height: 38px; font-size: 23px; }
+#race-help { margin: 8px 0 18px; font-size: 14px; color: #ced7e5; }
+#race-houses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+#race-houses button {
+  min-width: 0;
+  cursor: pointer;
+  padding: 0 0 10px;
+  background: #202a3b;
+  border: 1px solid #40516a;
+  border-radius: 8px;
+  overflow: hidden;
+}
+#race-houses button.won { border-color: var(--gold); }
+#race-houses button:hover, #race-houses button:focus-visible { background: #27405a; border-color: #84e8ff; }
+#race-houses canvas { display: block; width: 100%; image-rendering: pixelated; }
+#race-houses strong { display: block; margin: 9px 0 5px; font: bold clamp(13px, 1.8vw, 19px) var(--serif); }
+#race-houses svg { width: 12px; height: 12px; color: var(--gold); margin-right: 4px; }
+#race-houses span { display: inline-block; color: #a4e6ff; font: bold clamp(10px, 1.15vw, 12px) var(--mono); }
+#race-houses span:last-child { color: #f5cd93; margin-left: 10px; }
+#race-count { color: var(--gold); font: bold 13px var(--mono); }
+#full-route { min-height: 40px; }
+.racing .route-panel { display: none; }
+#race-start {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 5px;
+  padding: 9px 14px;
+  text-align: center;
+  white-space: nowrap;
+  border: 1px solid #4b859c;
+  border-radius: 7px;
+  color: #acecff;
+  background: #112235ed;
+  font: clamp(11px, 1.4vw, 14px) var(--mono);
+  pointer-events: none;
+}
+#race-start span { color: var(--paper); font-size: .9em; }
+@media (pointer: coarse), (max-width: 620px) {
+  #race-start { top: 58px; padding: 6px 8px; }
+}
+.racing .score-stat .stat-value, #race-title svg { color: #95e5ff; }
+#race-best { margin-left: auto; color: var(--gold); font: bold 11px var(--mono); }
+#splits { display: flex; gap: 5px; text-align: center; font: bold 11px var(--mono); }
+#splits div { flex: 1; display: grid; gap: 5px; padding: 10px 0; border: 1px solid #36445c; border-radius: 5px; background: #1f2939; }
+#splits span:first-child { color: var(--muted); text-transform: uppercase; font-size: 10px; letter-spacing: .08em; }
+#splits span:nth-child(2) { color: #95e5ff; font-size: 14px; }
+#splits [data-done="ahead"] span:last-child { color: var(--mint); }
+#splits [data-done="behind"] span:last-child { color: var(--rose); }
+@media (max-width: 760px) {
+  .title-actions { gap: 8px; }
+  .title-actions .play-button, #races { min-width: 0; padding-inline: 11px; }
+  .route-score { margin: 2px 0 0; }
+  #race-houses { gap: 8px; }
+  #race-houses span { display: block; }
+  #race-houses span:last-child { margin: 3px 0 0; }
+  #race-count { font-size: 11px; }
+}
+@media (max-width: 540px), (orientation: portrait) and (max-width: 760px) {
+  #race-houses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #race-help { font-size: 12px; margin-bottom: 12px; }
+  .route-score { flex-basis: 100%; }
+  .route-score .micro { display: inline; margin-right: 6px; }
+  .playing .hud-stats { gap: 6px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #race-picker { padding: 8px 14px; }
+  #picker-title { font-size: 20px; }
+  #close-picker { height: 30px; }
+  #race-help { font-size: 11px; margin: 2px 0 8px; }
+  #race-houses { gap: 6px; margin-bottom: 7px; }
+  #race-houses button { padding-bottom: 5px; }
+  #race-houses canvas { height: 13dvh; object-fit: cover; object-position: 50% 75%; }
+  #race-houses strong { margin: 3px 0; font-size: 13px; }
+  #race-houses span { font-size: 10px; }
+  #full-route { min-height: 34px; }
+}

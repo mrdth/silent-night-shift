@@ -38,6 +38,14 @@ Milk and cookies quiet Santa’s boots. Sherry makes Santa sway and slide. Beer 
 
 A treat affects the following house. In houses 3–8, the HUD shows the carried present as Santa approaches a stocking. When parcels get mixed up, compare Carrying and Needs, then use Q or Swap before delivering.
 
+## Ghost races
+
+Choose **Ghost races** on the title screen to race any of the eight houses. The blue Santa follows a recorded run and can’t disturb the house. You start with the previous house’s treat effect. Your first move, jump, swap or use starts the clock, the ghost and the hazards together.
+
+Fill every stocking with the right gift, then take the treat. You can deliver in any order. Each delivery shows how far ahead or behind you are at that many gifts. On desktop, the panel below the house shows the ghost’s times and your margins.
+
+Beat the staff time to earn a gold star on the house picker and race your own fastest run. Use **Choose house** from the race menu or results to switch houses or start a full route. Race records stay separate from route points and stars. This browser remembers them between visits when local storage is available.
+
 ## House cats
 
 Each house has a cat to befriend. Hold **Shift** or toggle **Sneak** within a few steps of the cat for half a second. Watch the bar under the heart fill. You can keep moving as long as you stay close on the same floor.

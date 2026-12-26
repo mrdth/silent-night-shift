@@ -1,6 +1,7 @@
 import { catPortrait, groupPortrait } from './cat-art.js';
-import { drawTitle, painter } from './art.js';
+import { drawHouse, drawTitle, painter } from './art.js';
 import { NightShift } from './game.js';
+import { gap, raceInfo, seconds } from './race.js';
 import { gifts, HEIGHT, houses, perfectScore, WIDTH } from './route.js';
 
 const select = (id) => document.getElementById(id);
@@ -18,6 +19,10 @@ const overviewButton = select('overview');
 const restartButton = select('restart');
 const soundButtons = document.querySelectorAll('[data-sound-toggle]');
 const route = select('route');
+const picker = select('race-picker');
+const raceStart = select('race-start');
+const score = select('score');
+const splits = select('splits');
 const noise = select('noise');
 const bonusTime = select('bonus-time');
 const presentStat = select('present-stat');
@@ -103,6 +108,10 @@ function queue(action) {
 }
 
 const input = {
+  startsRace() {
+    return this.held('left') || this.held('right') || pending.has('jump') ||
+      pending.has('interact') || pending.has('swap');
+  },
   held(action) {
     return (action === 'sneak' && touchSneaking) || [...heldKeys.values(), ...heldPointers.values()].includes(action);
   },
@@ -118,7 +127,7 @@ const input = {
 };
 
 window.addEventListener('keydown', (event) => {
-  if (!gameScene || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (!gameScene || picker.open || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.code === 'Escape') {
     if (isFullscreen()) return;
     event.preventDefault();
@@ -326,6 +335,75 @@ function setText(node, value) {
   if (node.textContent !== value) node.textContent = value;
 }
 
+function showRaces() {
+  let wins = 0;
+  const cards = houses.map((house, index) => {
+    const { personal, staffTime, best } = raceInfo(house);
+    if (personal) wins++;
+    const card = document.createElement('button');
+    const preview = document.createElement('canvas');
+    preview.width = WIDTH;
+    preview.height = HEIGHT;
+    preview.setAttribute('aria-hidden', 'true');
+    drawHouse(preview.getContext('2d'), house);
+    const name = document.createElement('strong');
+    name.textContent = house.name;
+    if (personal) {
+      card.classList.add('won');
+      name.prepend(icon('star'));
+    }
+    card.append(preview, name, label('Staff ' + seconds(staffTime)), label('Best ' + (best ? seconds(best) : '—')));
+    card.addEventListener('click', () => play(index));
+    return card;
+  });
+  select('race-houses').replaceChildren(...cards);
+  setText(select('race-count'), wins + ' / ' + houses.length + ' ghosts beaten');
+  if (gameScene) gameScreen.append(picker);
+  picker.showModal();
+  cards[gameScene?.raceIndex ?? 0].focus();
+}
+
+select('races').addEventListener('click', showRaces);
+select('close-picker').addEventListener('click', () => picker.close());
+select('full-route').addEventListener('click', () => play(null));
+
+function setupRace(race, effect) {
+  gameScreen.classList.toggle('racing', !!race);
+  select('race-panel').hidden = !race;
+  raceStart.hidden = !race;
+  score.previousElementSibling.textContent = race ? 'Ghost' : 'Score';
+  bonusTime.previousElementSibling.textContent = race ? 'Race' : '★';
+  const restart = race ? 'Restart race' : 'Restart route';
+  restartButton.title = restart;
+  select('menu-restart').setAttribute('aria-label', restart);
+  if (!race) return;
+  setText(raceStart.firstElementChild, race.personal ? 'Race your best · Move to start' : 'Beat the ghost · Move to start');
+  setText(raceStart.lastElementChild, effect.name);
+  setText(select('rival'), race.personal ? 'Racing your best run' : 'Racing the staff ghost');
+  splits.replaceChildren(...[...race.ghost.splits, race.target].map((time, i) => {
+    const column = document.createElement('div');
+    const heading = i === race.ghost.splits.length ? 'Treat' : 'Gift ' + (i + 1);
+    column.append(label(heading), label(seconds(time)), label('—'));
+    return column;
+  }));
+}
+
+function raceClock(race, runTime) {
+  const ticks = Math.round(runTime * 100);
+  if (runTime && !raceStart.hidden) raceStart.hidden = true;
+  setText(bonusTime, seconds(ticks));
+  setText(score, seconds(race.target));
+  setText(select('race-best'), 'Personal best · ' + (race.best ? seconds(race.best) : '—'));
+  for (let i = 0; i < splits.children.length; i++) {
+    const column = splits.children[i];
+    const time = race.splits[i] ?? race.finish;
+    if (time == null || column.dataset.done) continue;
+    const delta = time - (race.ghost.splits[i] ?? race.target);
+    column.dataset.done = delta > 0 ? 'behind' : 'ahead';
+    setText(column.lastElementChild, gap(delta));
+  }
+}
+
 function setPause(paused) {
   const mobile = touchLayout.matches;
   const showMenu = mobile && paused;
@@ -349,7 +427,8 @@ const ui = {
     viewObserver.observe(board);
     syncFullscreen();
   },
-  house(index, house, effect, friendCount) {
+  house(index, house, effect, friendCount, race) {
+    setupRace(race, effect);
     this.setFlightView(false);
     routeStops[index].classList.remove('friendly');
     this.friendCount(friendCount);
@@ -413,11 +492,14 @@ const ui = {
     stop.classList.add('visited');
     stop.firstElementChild.replaceChildren(icon('check'), houses[index].short);
   },
-  update({ count, required, alert: level, score, remaining, listening, ready, target, ranged, aiming, mixup, treatHint, playing }) {
+  update({ count, required, alert: level, score: points, race, runTime, remaining, listening, ready, target, ranged, aiming, mixup, treatHint, playing }) {
     setText(select('stockings'), `${count} / ${required}`);
-    setText(select('score'), String(score).padStart(4, '0'));
-    setText(bonusTime, remaining ? `${remaining}s bonus` : 'Bonus over');
-    bonusTime.parentElement.classList.toggle('expired', !remaining);
+    if (race) raceClock(race, runTime);
+    else {
+      setText(score, String(points).padStart(4, '0'));
+      setText(bonusTime, remaining ? `${remaining}s bonus` : 'Bonus over');
+    }
+    bonusTime.parentElement.classList.toggle('expired', !race && !remaining);
     if (noise.getAttribute('aria-valuenow') !== String(level)) {
       noise.setAttribute('aria-valuenow', String(level));
       for (const [index, bar] of Array.from(noise.children).entries()) {
@@ -499,6 +581,13 @@ const ui = {
     button.textContent = action;
     button.addEventListener('click', next, { once: true });
     select('overlay-options').replaceChildren(button);
+    if (gameScene.state.race || gameScene.mode === 'complete') {
+      const choose = document.createElement('button');
+      choose.className = 'toolbar-button races-button';
+      choose.append(icon('ghost'), gameScene.state.race ? 'Choose house' : 'Ghost races');
+      choose.addEventListener('click', showRaces);
+      select('overlay-options').append(choose);
+    }
     if (fly) {
       const flightButton = document.createElement('button');
       flightButton.type = 'button';
@@ -525,7 +614,13 @@ const ui = {
   },
 };
 
-playButton.addEventListener('click', () => {
+playButton.addEventListener('click', () => play(null));
+function play(raceIndex) {
+  picker.close();
+  if (gameScene) {
+    gameScene.restartRoute(raceIndex);
+    return;
+  }
   document.body.classList.add('playing');
   titleScreen.hidden = true;
   gameScreen.hidden = false;
@@ -552,8 +647,8 @@ playButton.addEventListener('click', () => {
     fps: { target: 60 },
   });
 
-  game.scene.add('night-shift', NightShift, true, { input, ui, sound });
-}, { once: true });
+  game.scene.add('night-shift', NightShift, true, { input, ui, sound, raceIndex });
+}
 
 drawTitle(select('title-art').getContext('2d'), houses[0]);
 const bestScore = readBestScore();

@@ -1,4 +1,5 @@
 import { catMarker, drawCat } from './cat-art.js';
+import { ghostPose } from './race.js';
 import { gifts, GROUND, HEIGHT, WIDTH } from './route.js';
 import { arcPoint } from './toss.js';
 
@@ -1019,6 +1020,40 @@ export function santa(p, player, time, sneak, aiming = false) {
   p.ctx.restore();
 }
 
+// Reuse Santa's walk cycle, but give the rival an ice-blue silhouette.
+const frostColors = {
+  '#ab3b52': '#288ac6', '#d75861': '#4ed7fc', '#f17e71': '#9ceaff',
+  '#c64a57': '#51cdff', '#e46668': '#b3f9ff', '#c14957': '#339ccd',
+  '#50314b': '#247aab', '#80505f': '#429cce', '#b58072': '#a8f8ff',
+  '#eeb38d': '#97d8ff', '#3e2839': '#245074', '#53364a': '#153555',
+  '#292337': '#275787', '#3b293b': '#3085bf',
+};
+
+function drawGhost(p, { race, runTime, player }, reducedMotion) {
+  const ticks = runTime * 100;
+  if (!ticks || ticks > race.target + 45) return;
+  const rival = ghostPose(race.ghost, ticks);
+  const distance = Math.hypot(player.x - rival.x, player.y - rival.y);
+  const { ctx, rect } = p;
+  ctx.save();
+  ctx.globalAlpha = Math.min(.82, distance / 30, (race.target + 45 - ticks) / 45);
+  if (!reducedMotion) {
+    for (let i = 1; i <= 9; i++) {
+      const past = ghostPose(race.ghost, ticks - i * 4);
+      const y = past.y - 12 + Math.sin(i * 7 + ticks / 12) * 7;
+      const x = past.x - past.facing * 7;
+      rect(x, y, i % 3 ? 2 : 3, 1, i < 5 ? '#b5fbff' : '#66dbffbd');
+      if (i % 3 === 0) rect(x + 1, y - 1, 1, 3, '#b5fbff');
+    }
+  }
+  const blue = (x, y, w, h, color) => rect(x, y, w, h, frostColors[color] ?? '#e1ffff');
+  santa({ ctx, rect: blue }, rival, runTime * 1000, rival.sneak);
+  rect(rival.x - 3, rival.y - 36, 7, 1, '#85efff');
+  rect(rival.x - 2, rival.y - 35, 5, 1, '#85efff');
+  rect(rival.x - 1, rival.y - 34, 3, 1, '#85efff');
+  ctx.restore();
+}
+
 function snow(p, time, roof) {
   for (let i = 0; i < 61; i++) {
     const y = (i * 29 + time * (.006 + i % 4 * .002)) % HEIGHT;
@@ -1140,6 +1175,7 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera)
   snow(p, ambientTime, fixtures[house.theme].roof);
   hearthFire(p, house, ambientTime);
   for (const lift of state.lifts) drawLift(p, lift);
+  if (state.race) drawGhost(p, state, reducedMotion);
   // Keep hazards in front of a following cat, especially on the train tracks.
   const waiting = cat.trust < 1;
   if (!waiting) drawCat(p, cat, ambientTime);
@@ -1179,6 +1215,8 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera)
   const prompt = touch ? 'USE' : 'E';
   if (state.aim || state.toss) {
     tossArt(p, state, ambientTime, touch, camera);
+  } else if (notice?.wrong) {
+    caption(p, notice.x, notice.y, touch ? 'SWAP FIRST!' : 'Q  SWAP FIRST!');
   } else if (target === 'treat') {
     caption(p, house.table.x, house.table.y - 39, prompt + '  TAKE TREAT');
   } else if (target && mixup) {
@@ -1187,7 +1225,8 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera)
     caption(p, target.x, target.y - 49, prompt + '  DELIVER');
   } else if (notice) {
     const x = touch && notice.friend ? betweenControls(notice.x, camera, touch) : notice.x;
-    caption(p, x, Math.max(46, notice.y), notice.text, notice.detail);
+    const y = state.race && Math.abs(x - player.x) < 55 ? Math.min(notice.y, player.y - 49) : notice.y;
+    caption(p, x, Math.max(46, y), notice.text, notice.detail);
   } else if (state.ranged) {
     caption(p, state.ranged.x, state.ranged.y - 49, 'HOLD ' + prompt + ' TO TOSS',
       mixup && state.ranged.gift !== state.ranged.parcel ? (touch ? 'SWAP GIFT' : 'Q  SWAP GIFT') : '');

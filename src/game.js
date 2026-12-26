@@ -2,6 +2,7 @@ import { drawFrame, drawHouse } from './art.js';
 import { createCat, updateCat } from './cats.js';
 import { advanceFlight, createFlight } from './flight.js';
 import { drawFlight, drawSky } from './flight-art.js';
+import { finishRace, gap, sampleRace, startRace } from './race.js';
 import { effects, gifts, GROUND, HEIGHT, houses, WIDTH } from './route.js';
 import { isIcy, setUpHazards, updateStealth } from './stealth.js';
 import { aimToss, tossTarget } from './toss.js';
@@ -52,10 +53,11 @@ export class NightShift extends Phaser.Scene {
     super('night-shift');
   }
 
-  init({ input, ui, sound }) {
+  init({ input, ui, sound, raceIndex }) {
     this.commands = input;
     this.ui = ui;
     this.sound = sound;
+    this.raceIndex = raceIndex;
     this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   }
 
@@ -64,7 +66,7 @@ export class NightShift extends Phaser.Scene {
     this.foreground = this.textures.createCanvas('actors', WIDTH, HEIGHT);
     this.add.image(0, 0, 'house').setOrigin(0);
     this.add.image(0, 0, 'actors').setOrigin(0);
-    this.startRoute();
+    this.startRoute(this.raceIndex);
     this.ui.connect(this);
   }
 
@@ -83,14 +85,15 @@ export class NightShift extends Phaser.Scene {
     camera.setScroll(Math.round(scrollX), 0);
   }
 
-  startRoute() {
-    this.index = 0;
+  startRoute(raceIndex = null) {
+    this.raceIndex = raceIndex;
+    this.index = raceIndex ?? 0;
     this.total = 0;
     this.stars = 0;
     this.friends = new Set();
     this.attempts = 0;
     this.timeBonus = 0;
-    this.effect = effects.fresh;
+    this.effect = this.index ? effects[houses[this.index - 1].effect] : effects.fresh;
     this.startHouse();
   }
 
@@ -125,10 +128,14 @@ export class NightShift extends Phaser.Scene {
       notice: null,
     };
     this.surfaces = [...this.state.lifts, ...house.layout, ground].sort((a, b) => a.y - b.y);
+    if (this.raceIndex !== null) {
+      this.state.race = startRace(house, this.state.player);
+      this.findTarget();
+    }
     this.mode = 'playing';
     this.elapsed = 0;
     this.ui.closeDialog();
-    this.ui.house(this.index, house, this.effect, this.friends.size);
+    this.ui.house(this.index, house, this.effect, this.friends.size, this.state.race);
     drawHouse(this.backdrop.context, house);
     this.backdrop.refresh();
     this.renderFrame();
@@ -142,6 +149,8 @@ export class NightShift extends Phaser.Scene {
       return;
     }
     if (this.mode !== 'playing') return;
+    // Start the entire course together, including patrolling trains and lifts.
+    if (this.state.race && !this.elapsed && !this.commands.startsRace()) return;
     this.elapsed += dt;
     const state = this.state;
     if (state.notice && state.notice.until < this.elapsed) state.notice = null;
@@ -164,6 +173,7 @@ export class NightShift extends Phaser.Scene {
     if (this.commands.take('swap')) this.swapGift();
     this.interact(dt);
     if (this.mode !== 'playing') return;
+    if (state.race) sampleRace(state);
     this.publish();
     this.renderFrame();
   }
@@ -185,7 +195,7 @@ export class NightShift extends Phaser.Scene {
     player.x = clamp(player.x + player.vx * dt, 8, 548);
 
     const jump = this.commands.take('jump');
-    if (state.runTime || direction || jump || state.aim) state.runTime += dt;
+    if (state.race || state.runTime || direction || jump || state.aim) state.runTime += dt;
     // Accept jumps just before landing or just after walking off an edge.
     state.jumpBuffer = jump ? .12 : Math.max(0, state.jumpBuffer - dt);
     state.edgeGrace = player.grounded ? .09 : Math.max(0, state.edgeGrace - dt);
@@ -253,6 +263,7 @@ export class NightShift extends Phaser.Scene {
   swapGift() {
     const target = this.state.target || this.state.ranged;
     if (!this.effect.mixup || !target || target === 'treat') return;
+    if (this.state.notice?.wrong) this.state.notice = null;
     target.parcel = (target.parcel + 1) % gifts.length;
     this.sound.play('swap');
   }
@@ -307,13 +318,25 @@ export class NightShift extends Phaser.Scene {
   deliver(target, thrown = false) {
     const state = this.state;
     const correct = target.gift === target.parcel;
+    if (state.race && !correct) {
+      state.notice = { wrong: true, x: target.x, y: target.y - 49, until: this.elapsed + 1 };
+      this.sound.play('thud');
+      return;
+    }
     target.delivered = true;
     if (correct) target.sparkleAt = this.elapsed * 1000;
     state.target = null;
     state.score += correct ? 100 : 35;
     state.ready = state.beds.every((bed) => bed.delivered);
+    let text = correct ? (thrown ? '+100  BULLSEYE!' : '+100  NICE DELIVERY') : '+35  WRONG GIFT';
+    if (state.race) {
+      const { splits, ghost } = state.race;
+      const time = Math.round(state.runTime * 100);
+      text = gap(time - ghost.splits[splits.length]).toUpperCase();
+      splits.push(time);
+    }
     state.notice = {
-      text: correct ? (thrown ? '+100  BULLSEYE!' : '+100  NICE DELIVERY') : '+35  WRONG GIFT',
+      text,
       detail: state.ready ? state.house.table.hint : '',
       x: target.x,
       y: target.y - 49,
@@ -346,6 +369,18 @@ export class NightShift extends Phaser.Scene {
 
   finishHouse() {
     this.mode = 'treat';
+    if (this.state.race) {
+      const result = finishRace(this.state);
+      this.publish();
+      this.renderFrame();
+      this.sound.play('treat');
+      this.ui.dialog({
+        ...result,
+        action: 'Race again',
+        next: () => this.startHouse(),
+      });
+      return;
+    }
     const { house, beds, runTime, targetTime } = this.state;
     const perfect = beds.every((bed) => bed.parcel === bed.gift);
     const firstTry = this.attempts === 0;
@@ -437,9 +472,9 @@ export class NightShift extends Phaser.Scene {
     });
   }
 
-  restartRoute() {
+  restartRoute(raceIndex = this.raceIndex) {
     this.ui.resetRoute();
-    this.startRoute();
+    this.startRoute(raceIndex);
   }
 
   togglePause() {
@@ -452,7 +487,7 @@ export class NightShift extends Phaser.Scene {
     this.state.aim = null;
     this.mode = 'paused';
     this.ui.dialog({
-      kicker: this.flight ? 'Flight paused' : 'Route paused',
+      kicker: this.flight ? 'Flight paused' : this.state.race ? 'Race paused' : 'Route paused',
       title: 'Taking a breather?',
       copy: this.flight ? 'Hold to climb and release to dive. Catch five sparks for each extra second in the next house.' :
         this.state.ready ? this.state.house.table.hint : this.state.house.hint,
@@ -466,6 +501,8 @@ export class NightShift extends Phaser.Scene {
     const count = state.beds.filter((bed) => bed.delivered).length;
     this.ui.update({
       count,
+      race: state.race,
+      runTime: state.runTime,
       required: state.beds.length,
       alert: Math.round(state.alert),
       score: this.total + state.score,
