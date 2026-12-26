@@ -88,6 +88,20 @@
       "metrics": {
         "linesOfCode": 2373
       }
+    },
+    {
+      "number": 6,
+      "title": "Sleigh flights for extra time",
+      "summary": "Fly over the village between houses and guide the reindeer through four trails of golden sparks. Every five sparks add a second to the next house’s clock, up to three seconds. The bonus lasts through retries. You can also skip the flight and head straight to the next house.",
+      "commit": "317f03888e85fcf21eb2076276c968d0b23750a9",
+      "date": "2026-12-26",
+      "screenshot": {
+        "path": "screenshots/round-6.webp",
+        "alt": "Santa and his reindeer fly under the northern lights toward Lantern Lodge. Five of fifteen sparks are lit and the sleigh shows a one-second bonus."
+      },
+      "metrics": {
+        "linesOfCode": 2826
+      }
     }
   ]
 }
