@@ -1,5 +1,5 @@
 import { gifts, GROUND, HEIGHT, WIDTH } from './route.js';
-import { arcPoint, MARGIN } from './toss.js';
+import { arcPoint } from './toss.js';
 
 const blankets = ['#a34b56', '#3c816e', '#636eae'];
 const bedTrim = ['#d57b76', '#8db59b', '#a2a5d2'];
@@ -874,7 +874,7 @@ function tossMeter(p, aim, x, y) {
   ctx.fillText(aim.hit ? 'RELEASE!' : 'RELEASE IN GREEN', left + 50, y - 5);
   rect(left, y, 100, 7, '#6e4954');
   for (let i = 2; i < 100; i += 5) rect(left + i, y + 2, 1, 3, '#a2716d');
-  const radius = Math.round(MARGIN * 100);
+  const radius = Math.round(aim.margin * 100);
   rect(sweetSpot - radius, y, 2 * radius, 7, mint);
   rect(sweetSpot - radius + 1, y + 1, 2 * radius - 2, 5, '#299779');
   rect(sweetSpot - 1, y, 2, 7, mint);

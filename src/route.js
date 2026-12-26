@@ -8,13 +8,13 @@ export const gifts = [
   { name: 'Book', color: '#96a7e9', ribbon: '#ffddbd' },
 ];
 
-const fresh = { name: 'Steady on your feet', grip: 1, wobble: 0, haze: 0, noise: 1 };
+const fresh = { name: 'Steady on your feet', grip: 1, wobble: 0, haze: 0, noise: 1, tossMargin: .13 };
 export const effects = {
   fresh,
   milk: { ...fresh, name: 'Milk & cookies · quiet boots', noise: .56, message: 'Quiet boots help you sneak. Freeze when the dog listens, or cross on the beam overhead.' },
-  sherry: { ...fresh, name: 'Sherry · unsteady', grip: .58, wobble: 11, message: 'Santa sways and slides. Jump the toy train and sneak under the bells.' },
-  beer: { ...fresh, name: 'Beer · fuzzy labels', grip: .72, wobble: 8, haze: .75, mixup: true, message: 'Check blurry labels and swap wrong gifts. Sneak behind crates to dodge the light.' },
-  whisky: { ...fresh, name: 'Whisky · tipsy', grip: .38, wobble: 26, haze: 1.45, noise: 1.16, mixup: true, message: 'Mind the train below and the dog above. Sneak for grip on the ice and double-check gifts.' },
+  sherry: { ...fresh, name: 'Sherry · unsteady', grip: .58, wobble: 11, tossMargin: .09, message: 'Santa sways and slides. Sherry narrows the green zone for throws. Jump the train and sneak under the bells.' },
+  beer: { ...fresh, name: 'Beer · fuzzy labels', grip: .72, wobble: 8, haze: .75, tossMargin: .08, mixup: true, message: 'Check blurry labels and swap wrong gifts. Sneak behind crates to dodge the light.' },
+  whisky: { ...fresh, name: 'Whisky · tipsy', grip: .38, wobble: 26, haze: 1.45, noise: 1.16, tossMargin: .06, mixup: true, message: 'Mind the train below and the dog above. Sneak for grip on the ice and double-check gifts.' },
   cocoa: { ...fresh, name: 'Hot cocoa · route complete', message: 'The stockings are full and Santa has a cup of cocoa for the ride home.' },
 };
 

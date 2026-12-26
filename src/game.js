@@ -232,7 +232,7 @@ export class NightShift extends Phaser.Scene {
     if (state.aim && state.ranged !== state.aim.bed) state.aim = null;
     if (state.ranged && this.commands.held('interact') && (pressed || state.aim)) {
       const duration = (state.aim?.duration ?? 0) + dt;
-      const aim = aimToss(state.player, state.ranged, duration);
+      const aim = aimToss(state.player, state.ranged, duration, this.effect.tossMargin);
       if (aim.hit && !state.aim?.hit) this.sound.play('aim');
       state.aim = aim;
       state.notice = null;

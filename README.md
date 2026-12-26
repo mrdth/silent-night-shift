@@ -33,7 +33,7 @@ Milk and cookies quiet Santa’s boots. Sherry makes Santa sway and slide. Beer 
 
 ## Gift tosses
 
-Stand still facing an empty stocking. When the toss prompt appears, hold **E** or **Use**. Release when the marker is in the green band. Farther targets need more power. The marker sweeps back and forth, so you can wait for another pass. Move or jump to cancel.
+Stand still facing an empty stocking. When the toss prompt appears, hold **E** or **Use**. Release when the marker is in the green band. Farther targets need more power. The green band gets narrower after sherry, beer and whisky, with the tightest timing after whisky. The marker sweeps back and forth, so you can wait for another pass. Move or jump to cancel.
 
 Try tossing over the train at the Snowdrift Inn or up to the attic from the ice at The Last Light. You can move as soon as you release. A miss makes a loud thump and leaves the gift available for another try. Check Carrying and Needs before throwing when labels get blurry. Throws and hand deliveries score the same.
 

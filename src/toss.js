@@ -1,6 +1,5 @@
 // The marker sweeps back and forth. Longer throws need more power.
 const RANGE = 120;
-export const MARGIN = .13;
 
 export function tossTarget({ player, beds }) {
   if (!player.grounded || Math.abs(player.vx) > 8) return null;
@@ -15,16 +14,16 @@ export function tossTarget({ player, beds }) {
   return target;
 }
 
-export function aimToss(player, bed, duration) {
+export function aimToss(player, bed, duration, margin) {
   const distance = Math.abs(bed.x - player.x);
   const goal = .25 + (distance - 20) / (RANGE - 20) * .5;
   const power = 1 - Math.abs(1 - duration % 2);
   const error = power - goal;
-  const hit = Math.abs(error) <= MARGIN;
+  const hit = Math.abs(error) <= margin;
   const miss = Math.min(distance - 12, 8 + Math.abs(error) * 60);
   const offset = hit ? 0 : Math.sign(error) * miss * player.facing;
   return {
-    bed, goal, power, hit, duration,
+    bed, goal, power, hit, duration, margin,
     x: player.x + player.facing * 13, y: player.y - 20,
     endX: bed.x + offset, endY: bed.y - (hit ? 21 : 5),
     height: 18 + distance * .21,
