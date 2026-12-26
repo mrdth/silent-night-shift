@@ -1,4 +1,5 @@
 import { catMarker, drawCat } from './cat-art.js';
+import { glow, lightHouse, trimHouse } from './lights.js';
 import { ghostPose } from './race.js';
 import { gifts, GROUND, HEIGHT, WIDTH } from './route.js';
 import { arcPoint } from './toss.js';
@@ -77,6 +78,7 @@ function winter(p, random, scenery) {
   pixelCircle(p, mx + 2, my - 1, radius - 3, '#fff0cf');
   rect(mx - 6, my - 3, 4, 2, '#d8c2ab');
   rect(mx + 2, my + 5, 3, 2, '#ddc9b0');
+  glow(p, mx, my, 68, '#ffde94', .23);
   shape([...ridge, [WIDTH, 222], [0, 222]], forest[0]);
   for (let i = 1; i < ridge.length - 1; i += 2) {
     const [x, y] = ridge[i];
@@ -93,6 +95,7 @@ function winter(p, random, scenery) {
     rect(x, y, size, size * .65, '#393645');
     rect(x + Math.floor(size / 2) - 2, y + 2, 3, 3, '#eab77d');
     rect(x + size - 3, y - 6, 2, 5, '#57505f');
+    glow(p, x + size / 2, y + 3, 10, '#ff9929', .45);
   }
   for (const [x, height] of [[7, 82], [28, 56], [92, 49], [569, 88]]) {
     tree(p, x, 222, height, forest[2], forest[1], '#819bad');
@@ -116,7 +119,11 @@ function windowScene(p, x, y, w, h, style = 'curtains') {
   rect(x - 4, y - 4, w + 8, h + 8, '#251e32');
   const frame = style === 'frost' ? '#8c9da9' : '#ac7b67';
   rect(x - 2, y - 2, w + 4, h + 4, frame);
-  rect(x, y, w, h, '#334c6c');
+  const sky = p.ctx.createLinearGradient(x, y, x, y + h);
+  sky.addColorStop(0, '#20345c');
+  sky.addColorStop(.7, '#497cb1');
+  sky.addColorStop(1, '#c193a4');
+  rect(x, y, w, h, sky);
   rect(x, y + h - 8, w, 8, '#566d88');
   rect(x + w - 10, y + 6, 2, 2, '#f4d59a');
   rect(x + w - 12, y + 8, 6, 1, '#daceb1');
@@ -160,12 +167,17 @@ function wreath(p, x, y) {
 
 function lamp(p, x, y, warm) {
   const { rect, shape } = p;
-  for (let i = 27; i >= 7; i -= 5) pixelCircle(p, x, y + 3, i, '#ffab5b0c');
+  glow(p, x, y + 5, 63, '#ff6d25', .33);
+  glow(p, x, y + 6, 27, '#ffb034', .5);
+  const light = p.ctx.createLinearGradient(x, y + 4, x, y + 42);
+  light.addColorStop(0, '#ffc46342');
+  light.addColorStop(1, '#ff9d4f00');
+  shape([[x - 7, y + 4], [x + 7, y + 4], [x + 46, y + 42], [x - 46, y + 42]], light);
   rect(x - 1, y - 14, 2, 24, '#a07462');
   shape([[x - 5, y - 7], [x + 5, y - 7], [x + 10, y + 3], [x - 10, y + 3]], '#a96857');
   rect(x - 6, y - 4, 12, 6, warm);
   rect(x - 8, y + 2, 16, 2, '#ffe0a1');
-  rect(x - 2, y + 4, 4, 2, '#e89e61');
+  rect(x - 2, y + 4, 4, 2, '#fff4c1');
 }
 
 export function giftBox(p, x, y, gift, size = 8) {
@@ -199,7 +211,7 @@ function christmasTree(p, x, y, ornamentsPalette) {
 
 function fireplace(p, x, y) {
   const { rect } = p;
-  for (let i = 39; i > 8; i -= 4) pixelCircle(p, x, y - 22, i, '#ff9a4713');
+  glow(p, x, y - 18, 79, '#ff6a24', .54);
   rect(x - 21, y - 39, 42, 39, '#70464a');
   for (let r = 0; r < 6; r++) {
     for (let c = 0; c < 4; c++) {
@@ -218,6 +230,8 @@ function hearthFire(p, house, time) {
   const x = fixtures[house.theme].hearth;
   const y = GROUND;
   const flicker = Math.floor(time / 135) % 4;
+  glow(p, x, y - 7, 33 + flicker, '#ff5c17', .58);
+  glow(p, x, y - 8, 14, '#ffb338', .7);
   rect(x - 9, y - 4, 18, 2, '#a75347');
   rect(x - 6, y - 10, 12, 6, '#bd5042');
   rect(x - 3, y - 14 - flicker, 5, 10 + flicker, '#e88951');
@@ -694,7 +708,21 @@ function interior(p, house, scenery, random) {
     rect(x, 12, 5, GROUND - 12, '#251f32');
     rect(x, 12, 1, GROUND - 12, trim);
   }
-  for (const window of windows) windowScene(p, ...window);
+  // Cool shadows keep the warm pools of light distinct from the walls.
+  rect(109, 0, 446, GROUND, '#0a082c55');
+  roofBand(p, roof, 10, 24, '#100c242f');
+  for (const [x, y, w, h, style] of windows) {
+    windowScene(p, x, y, w, h, style);
+    glow(p, x + w / 2, y + h / 2, w * .95, '#6cbeff', .18);
+    const moonlight = p.ctx.createLinearGradient(x, y + h, x, y + h + 53);
+    moonlight.addColorStop(0, '#80caff35');
+    moonlight.addColorStop(1, '#6084ff00');
+    for (const dx of [0, Math.floor(w / 2) + 2]) {
+      const edge = x + dx;
+      const end = edge + Math.floor(w / 2) - 2;
+      shape([[edge, y + h], [end, y + h], [end + 34, y + h + 53], [edge + 34, y + h + 53]], moonlight);
+    }
+  }
   for (const [x, y] of lamps) lamp(p, x, y, house.warm);
   roomDetails(p, house.theme, ornaments);
   wreath(p, ...holly);
@@ -738,6 +766,26 @@ function lantern(p) {
   rect(58, 209, 7, 1, '#955861');
 }
 
+// Only the open sky brightens. Cut out the skyline once per house.
+function northernLights({ roof, moon, chimney, ridge }, seed) {
+  const canvas = document.createElement('canvas');
+  canvas.width = WIDTH;
+  canvas.height = 128;
+  const p = painter(canvas.getContext('2d'));
+  const { ctx, shape, rect } = p;
+  ctx.save();
+  ctx.scale(1, .78);
+  aurora(p, seed % 4);
+  ctx.restore();
+  ctx.globalCompositeOperation = 'destination-out';
+  const [x, y, w] = chimney;
+  rect(x - 2, y, w + 4, 36, '#000');
+  pixelCircle(p, ...moon, '#000');
+  shape([...ridge, [WIDTH, HEIGHT], [0, HEIGHT]], '#000');
+  shape([...roof.map(([u, v]) => [u, v - 4]), [roof.at(-1)[0], HEIGHT], [roof[0][0], HEIGHT]], '#000');
+  return canvas;
+}
+
 export function drawHouse(ctx, house) {
   const p = painter(ctx);
   const random = randomSource(house.seed);
@@ -745,6 +793,8 @@ export function drawHouse(ctx, house) {
   winter(p, random, scenery);
   interior(p, house, scenery, random);
   lantern(p);
+  glow(p, 61, 203, 32, '#ffac40', .46);
+  return { ...trimHouse(p, house, scenery), sky: northernLights(scenery, house.seed) };
 }
 
 function stocking(p, bed, time, active) {
@@ -757,8 +807,8 @@ function stocking(p, bed, time, active) {
   rect(x - 1, y - 17, 7, 2, trim);
   if (delivered) {
     giftBox(p, x - 1, y - 17, gifts[bed.parcel], 6);
-    if (bed.sparkleAt === undefined) return;
-    const age = (time - bed.sparkleAt) / 560;
+    if (bed.parcel !== gift) return;
+    const age = (time - bed.deliveredAt) / 560;
     if (age >= 0 && age < 1) {
       for (let i = -2; i <= 2; i++) {
         const dx = x + i * (4 + 8 * age);
@@ -779,7 +829,7 @@ function stocking(p, bed, time, active) {
   rect(x + 1, marker + 4, 1, 1, trim);
 }
 
-function refreshments(p, house, ready, time) {
+function refreshments(p, house) {
   const { rect } = p;
   const { x, y: floor } = house.table;
   const y = floor - 12;
@@ -788,10 +838,6 @@ function refreshments(p, house, ready, time) {
   rect(x - 10, y + 5, 3, 7, '#84605c');
   rect(x + 8, y + 5, 3, 7, '#84605c');
   rect(x - 8, y - 2, 12, 2, '#a6a8ae');
-  if (ready) {
-    const radius = 10 + Math.round(2 * Math.sin(time / 320));
-    pixelCircle(p, x, y - 7, radius, '#ffdd7f2b');
-  }
   if (house.effect === 'biscuit') {
     for (const [dx, dy, w] of [[-1, -12, 3], [-6, -9, 13], [-4, -6, 9], [-5, -3, 4], [2, -3, 4]]) {
       rect(x + dx, y + dy, w, 3, '#dc8954');
@@ -1174,6 +1220,7 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera)
   const ambientTime = reducedMotion ? 0 : time;
   snow(p, ambientTime, fixtures[house.theme].roof);
   hearthFire(p, house, ambientTime);
+  lightHouse(p, state.lights, beds, ambientTime, reducedMotion, ready && house.table);
   for (const lift of state.lifts) drawLift(p, lift);
   if (state.race) drawGhost(p, state, reducedMotion);
   // Keep hazards in front of a following cat, especially on the train tracks.
@@ -1189,7 +1236,7 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera)
   }
   if (hazards.dog) dogScene(p, hazards.dog, ambientTime);
   drawBells(p, hazards.bells, ambientTime);
-  refreshments(p, house, ready, ambientTime);
+  refreshments(p, house);
   for (const bed of beds) {
     stocking(p, bed, ambientTime, target === bed);
     p.ctx.font = 'bold 7px monospace';
@@ -1218,7 +1265,7 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera)
   } else if (notice?.wrong) {
     caption(p, notice.x, notice.y, touch ? 'SWAP FIRST!' : 'Q  SWAP FIRST!');
   } else if (target === 'treat') {
-    caption(p, house.table.x, house.table.y - 39, prompt + '  TAKE TREAT');
+    caption(p, house.table.x, house.table.y - 46, prompt + '  TAKE TREAT');
   } else if (target && mixup) {
     caption(p, target.x, target.y - 49, touch ? 'SWAP / USE' : 'Q  SWAP / E  DELIVER');
   } else if (target) {
@@ -1234,13 +1281,14 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera)
 }
 
 export function drawTitle(ctx, house) {
-  drawHouse(ctx, house);
+  const lights = drawHouse(ctx, house);
   const p = painter(ctx);
   snow(p, 0, fixtures[house.theme].roof);
   hearthFire(p, house, 0);
+  lightHouse(p, lights, house.beds.map(b => ({ ...b, delivered: true, deliveredAt: 0 })), 0, true);
   toyTrain(p, { left: 308, right: 391, x: 365, y: GROUND, direction: 1 }, 150);
   dogScene(p, { x: 483, y: GROUND, radius: 72, alert: 0 }, 0);
-  refreshments(p, house, false, 0);
+  refreshments(p, house);
   for (const bed of house.beds) stocking(p, bed, 0, false);
   const loftBed = house.beds.at(-1);
   drawCat(p, { ...house.cat, x: loftBed.x + 64, y: loftBed.y, grounded: true, facing: -1 }, 0);

@@ -136,7 +136,7 @@ export class NightShift extends Phaser.Scene {
     this.elapsed = 0;
     this.ui.closeDialog();
     this.ui.house(this.index, house, this.effect, this.friends.size, this.state.race);
-    drawHouse(this.backdrop.context, house);
+    this.state.lights = drawHouse(this.backdrop.context, house);
     this.backdrop.refresh();
     this.renderFrame();
     this.publish();
@@ -324,7 +324,7 @@ export class NightShift extends Phaser.Scene {
       return;
     }
     target.delivered = true;
-    if (correct) target.sparkleAt = this.elapsed * 1000;
+    target.deliveredAt = this.elapsed * 1000;
     state.target = null;
     state.score += correct ? 100 : 35;
     state.ready = state.beds.every((bed) => bed.delivered);
