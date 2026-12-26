@@ -29,6 +29,7 @@ const stair = Array.from({ length: 8 }, (_, index) =>
 export const houses = [
   {
     name: 'Mistletoe Cottage', short: 'Mistletoe', theme: 'cottage',
+    cat: { name: 'Pip', coat: 'ginger', x: 99, y: GROUND },
     treat: 'Milk & cookies', effect: 'milk', par: 7,
     hint: 'One stocking upstairs. Sneak on the creaky steps.',
     layout: [...stair, deck(356, 125, 127, 'loft')],
@@ -38,6 +39,7 @@ export const houses = [
   },
   {
     name: 'Holly House', short: 'Holly', theme: 'holly',
+    cat: { name: 'Mittens', coat: 'tuxedo', x: 316, y: 146 },
     treat: 'Sherry', effect: 'sherry', par: 8,
     hint: 'Sneak past the dog and freeze when it listens, or take the beam above it.',
     layout: [deck(182, 182, 56, 'dresser'), deck(251, 146, 154, 'loft')],
@@ -48,11 +50,12 @@ export const houses = [
   },
   {
     name: 'The Snowdrift Inn', short: 'Snowdrift', theme: 'inn',
+    cat: { name: 'Maple', coat: 'calico', x: 143, y: 109 },
     treat: 'Beer', effect: 'beer', par: 18,
     hint: 'Jump over the toy train. Sneak under the bells, then run and jump across the gap.',
     layout: [
       deck(118, 184, 52, 'dresser'), deck(177, 150, 48), deck(193, 115, 104, 'loft'),
-      deck(351, 115, 202, 'loft'),
+      deck(351, 115, 202, 'loft'), deck(122, 109, 42),
     ],
     beds: [bed(307, GROUND, 1), bed(245, 115, 2, -1), bed(460, 115, 0)],
     train: { left: 171, right: 255, y: GROUND, speed: 48 },
@@ -62,6 +65,7 @@ export const houses = [
   },
   {
     name: 'Lantern Lodge', short: 'Lantern', theme: 'lodge',
+    cat: { name: 'Pepper', coat: 'tabby', x: 172, y: 117 },
     treat: 'Whisky', effect: 'whisky', par: 22,
     hint: 'Sneak behind log crates to hide from the light. Climb on the right and jump the train.',
     layout: [deck(148, 117, 280, 'loft'), deck(440, 148, 52), deck(499, 183, 54, 'dresser')],
@@ -73,6 +77,7 @@ export const houses = [
   },
   {
     name: 'The Last Light', short: 'Last Light', theme: 'attic',
+    cat: { name: 'Flurry', coat: 'snow', x: 416, y: 121 },
     treat: 'Hot cocoa', effect: 'cocoa', par: 25,
     hint: 'Jump the train downstairs. Sneak for grip on the ice and freeze when the dog listens.',
     layout: [

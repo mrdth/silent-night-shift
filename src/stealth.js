@@ -86,10 +86,13 @@ export function updateStealth(state, effect, dt, elapsed, impact, sound) {
     bell.contact = brushed;
   }
 
+  // Soft paws only dampen movement. Bells and the other hazards stay dangerous.
+  const quiet = state.cat.trust === 1 ? .5 : 1;
+  const movement = (footfall + creak) * dt + landing;
   const whistle = train && checkTrain(train, player, elapsed);
   const bark = dog && checkDog(dog, player, running, impact, sneak, dt, sound);
   const spotted = watch && checkLight(watch, player, sneak, elapsed, dt);
-  state.noise = whistle ? 100 : limit(state.noise + (footfall * effect.noise - 22) * dt + (landing + ringing) * effect.noise);
+  state.noise = whistle ? 100 : limit(state.noise + (movement * quiet + ringing) * effect.noise - 22 * dt);
   state.alert = Math.max(state.noise, dog?.alert ?? 0, watch?.alert ?? 0);
 
   if (whistle) return 'train';

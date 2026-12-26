@@ -186,7 +186,7 @@ h1 em { color: var(--rose); font-weight: 400; padding-right: .08em; }
 .guide-panel h2 { display: flex; align-items: center; gap: 7px; color: #ece2d4; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
 .guide-panel h2 svg { width: 15px; height: 15px; color: var(--gold); }
 .route { display: grid; list-style: none; grid-template-columns: repeat(5, 1fr); padding: 0; gap: 6px; }
-.route li { min-width: 0; padding: 6px 5px 7px; border: 1px solid #303746; border-radius: 5px; color: #c6c1c4; text-align: center; font: 10px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.route li { display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 6px 5px 7px; border: 1px solid #303746; border-radius: 5px; color: #c6c1c4; text-align: center; font: 10px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .route li[aria-current] { border-color: #a4695e; background: #3b2b31; color: #ffbaa7; }
 .route .visited { border-color: #587667; color: var(--mint); }
 .route svg { width: 11px; height: 11px; vertical-align: -2px; margin-right: 3px; }
@@ -441,4 +441,24 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
     #spark-meter { display: none; }
     .playing #flight-stats { gap: 14px; }
   }
+}
+
+#friend-count { margin-left: auto; color: #ffb09d; font: bold 11px var(--mono); }
+.route li span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.route canvas { width: 42px; height: 32px; image-rendering: pixelated; }
+.route li:not([aria-current], .friendly) canvas { opacity: .8; }
+.route li span:last-child { color: var(--muted); }
+.route li.friendly span:last-child { color: #ffb09d; }
+.route .friendly span:last-child::before { content: '♥ '; }
+.controls-panel { display: flex; flex-direction: column; }
+.controls, .flight-guide { margin-block: auto; }
+#cat-tip { margin-top: 9px; color: #e0cec4; font-size: 11px; text-align: center; }
+#cat-tip::before { content: '♥'; color: #ff9889; margin-right: 5px; }
+.flying #cat-tip { display: none; }
+#cat-photo { margin: 12px auto; color: #ffb09d; font: bold 11px/1.4 var(--mono); }
+#cat-photo canvas { display: block; width: 100%; margin-bottom: 5px; border-radius: 6px; image-rendering: pixelated; }
+@media (max-height: 400px), (max-width: 620px) {
+  #cat-photo { margin-block: 5px; }
+  #cat-photo canvas { width: auto; height: 60px; margin-inline: auto; }
+  .overlay { overflow: auto; align-items: safe center; }
 }

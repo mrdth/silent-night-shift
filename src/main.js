@@ -1,4 +1,5 @@
-import { drawTitle } from './art.js';
+import { catPortrait, groupPortrait } from './cat-art.js';
+import { drawTitle, painter } from './art.js';
 import { NightShift } from './game.js';
 import { gifts, HEIGHT, houses, WIDTH } from './route.js';
 
@@ -61,8 +62,15 @@ function icon(name) {
 
 const routeStops = houses.map((house) => {
   const stop = document.createElement('li');
-  stop.title = house.name;
-  stop.append(icon('house'), house.short);
+  const portrait = document.createElement('canvas');
+  portrait.width = 21;
+  portrait.height = 16;
+  portrait.setAttribute('aria-hidden', 'true');
+  catPortrait(painter(portrait.getContext('2d')), house.cat.coat);
+  const name = label(house.short);
+  name.prepend(icon('house'));
+  stop.title = `Sneak beside ${house.cat.name} at ${house.name} for quieter steps.`;
+  stop.append(name, portrait, label(house.cat.name));
   route.append(stop);
   return stop;
 });
@@ -243,6 +251,7 @@ overviewButton.addEventListener('click', () => {
 });
 
 const soundProfiles = {
+  meow: [840, 395, .36, .055, 'triangle'],
   jump: [130, 210, .07, .026, 'sine'],
   land: [73, 38, .085, .09, 'triangle'],
   softLand: [73, 38, .07, .025, 'sine'],
@@ -340,8 +349,12 @@ const ui = {
     viewObserver.observe(board);
     syncFullscreen();
   },
-  house(index, house, effect) {
+  house(index, house, effect, friendCount) {
     this.setFlightView(false);
+    routeStops[index].classList.remove('friendly');
+    this.friendCount(friendCount);
+    const sneak = this.isTouch() ? 'Tap Sneak' : 'Hold Shift';
+    setText(select('cat-tip'), `${sneak} beside ${house.cat.name} for quieter steps.`);
     setTouchSneak(false);
     select('house-count').replaceChildren(String(index + 1).padStart(2, '0') + ' ', label('/ ' + String(houses.length).padStart(2, '0')));
     setText(select('house-name'), house.name);
@@ -380,16 +393,24 @@ const ui = {
       star.classList.toggle('caught', index < count);
     }
   },
+  friendCount(count) {
+    setText(select('friend-count'), `♥ ${count} / ${houses.length} cats`);
+  },
+  friend(index, count) {
+    routeStops[index].classList.add('friendly');
+    this.friendCount(count);
+    setText(select('cat-tip'), `${houses[index].cat.name} is following! Steps and landings make half the noise.`);
+  },
   resetRoute() {
     for (const [index, stop] of routeStops.entries()) {
-      stop.classList.remove('visited');
-      stop.replaceChildren(icon('house'), houses[index].short);
+      stop.classList.remove('visited', 'friendly');
+      stop.firstElementChild.replaceChildren(icon('house'), houses[index].short);
     }
   },
   visit(index) {
     const stop = routeStops[index];
     stop.classList.add('visited');
-    stop.replaceChildren(icon('check'), houses[index].short);
+    stop.firstElementChild.replaceChildren(icon('check'), houses[index].short);
   },
   update({ count, required, alert: level, score, remaining, listening, ready, target, ranged, aiming, mixup, treatHint, playing }) {
     setText(select('stockings'), `${count} / ${required}`);
@@ -447,12 +468,21 @@ const ui = {
       return '';
     }
   },
-  dialog({ kicker, title, copy, awards = [], action, next, fly }) {
+  dialog({ kicker, title, copy, awards = [], action, next, fly, friends }) {
     input.clear();
     rotateHint.hidden = true;
     setText(select('overlay-kicker'), kicker);
     setText(select('overlay-title'), title);
     setText(overlayCopy, copy);
+    const photo = select('cat-photo');
+    photo.hidden = !friends;
+    if (friends) {
+      groupPortrait(painter(photo.querySelector('canvas').getContext('2d')), houses, friends);
+      const names = [...friends].map(index => houses[index].cat.name);
+      setText(photo.querySelector('figcaption'), names.length
+        ? `♥ ${names.length} / ${houses.length} cats · ${names.join(', ')}`
+        : 'Sneak beside the cats to make friends next time.');
+    }
     const results = select('awards');
     results.hidden = !awards.length;
     results.replaceChildren(...awards.map(({ earned, label: text }) => {

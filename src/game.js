@@ -1,4 +1,5 @@
 import { drawFrame, drawHouse } from './art.js';
+import { createCat, updateCat } from './cats.js';
 import { advanceFlight, createFlight } from './flight.js';
 import { drawFlight, drawSky } from './flight-art.js';
 import { effects, gifts, GROUND, HEIGHT, houses, WIDTH } from './route.js';
@@ -62,6 +63,7 @@ export class NightShift extends Phaser.Scene {
     this.index = 0;
     this.total = 0;
     this.stars = 0;
+    this.friends = new Set();
     this.attempts = 0;
     this.timeBonus = 0;
     this.effect = effects.fresh;
@@ -74,6 +76,7 @@ export class NightShift extends Phaser.Scene {
     this.commands.clear();
     this.state = {
       house,
+      cat: createCat(house.cat),
       hazards: setUpHazards(house),
       beds: house.beds.map((bed, index) => ({
         ...bed,
@@ -100,7 +103,7 @@ export class NightShift extends Phaser.Scene {
     this.mode = 'playing';
     this.elapsed = 0;
     this.ui.closeDialog();
-    this.ui.house(this.index, house, this.effect);
+    this.ui.house(this.index, house, this.effect, this.friends.size);
     drawHouse(this.backdrop.context, house);
     this.backdrop.refresh();
     this.renderFrame();
@@ -120,6 +123,16 @@ export class NightShift extends Phaser.Scene {
 
     this.move(dt);
     if (this.mode !== 'playing') return;
+    if (updateCat(state, dt, this.elapsed)) {
+      this.sound.play('meow');
+      if (!state.notice?.detail) {
+        state.notice = {
+          friend: true, text: state.cat.name.toUpperCase() + ' · QUIETER STEPS',
+          x: state.cat.x, y: state.cat.y - 64, until: this.elapsed + 1.4,
+        };
+      }
+      this.ui.friend(this.index, this.friends.size + 1);
+    }
     this.advanceToss(dt);
     if (this.mode !== 'playing') return;
     this.findTarget();
@@ -318,6 +331,8 @@ export class NightShift extends Phaser.Scene {
     this.total += points;
     this.stars += [perfect, firstTry, fast].filter(Boolean).length;
     this.state.score = 0;
+    const friendly = this.state.cat.trust === 1;
+    if (friendly) this.friends.add(this.index);
     this.ui.visit(this.index);
     this.publish();
     this.renderFrame();
@@ -326,7 +341,7 @@ export class NightShift extends Phaser.Scene {
     const condition = effects[house.effect];
     const last = this.index === houses.length - 1;
     this.ui.dialog({
-      kicker: `House total · ${points} points`,
+      kicker: friendly ? `${points} points · ♥ ${house.cat.name} joined you` : `House total · ${points} points`,
       title: house.treat,
       copy: condition.message,
       awards: [
@@ -392,6 +407,7 @@ export class NightShift extends Phaser.Scene {
     this.ui.dialog({
       kicker: `★ ${this.stars} / ${houses.length * 3} stars`,
       title: 'Route complete',
+      friends: this.friends,
       copy: `All five houses are tucked in. You scored ${this.total.toLocaleString()} points. ${best}`,
       action: 'Play again',
       next: () => this.restartRoute(),

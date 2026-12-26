@@ -1,3 +1,4 @@
+import { catMarker, drawCat } from './cat-art.js';
 import { gifts, GROUND, HEIGHT, WIDTH } from './route.js';
 import { arcPoint } from './toss.js';
 
@@ -883,6 +884,12 @@ function tossMeter(p, aim, x, y) {
   rect(marker - 3, y - 2, 7, 2, '#fff9dd');
 }
 
+// Keep feedback clear of the touch pads when the camera follows Santa.
+function betweenControls(x, camera, touch) {
+  const pad = touch ? Math.min(155, camera.width / 2) : 59;
+  return Math.max(camera.scrollX + pad, Math.min(camera.scrollX + camera.width - pad, x));
+}
+
 function tossArt(p, state, time, touch, camera) {
   const { aim, toss } = state;
   const shot = aim || toss;
@@ -904,8 +911,7 @@ function tossArt(p, state, time, touch, camera) {
   }
   if (aim) {
     const center = (aim.x + x) / 2;
-    const pad = touch ? Math.min(155, camera.width / 2) : 59;
-    const meterX = Math.max(camera.scrollX + pad, Math.min(camera.scrollX + camera.width - pad, center));
+    const meterX = betweenControls(center, camera, touch);
     const above = Math.min(aim.y, bed.y - 21) - Math.round(aim.height) - 28;
     // On phones keep the gauge between the HUD and thumb pads, or below attic shots.
     const meterY = touch ? (above < 45 ? 179 : 55) : Math.max(18, above);
@@ -933,12 +939,15 @@ function tossArt(p, state, time, touch, camera) {
 }
 
 export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera) {
-  const { house, hazards, beds, ready, target, player, sneak, notice } = state;
+  const { house, hazards, beds, ready, target, player, sneak, notice, cat } = state;
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   const p = painter(ctx);
   const ambientTime = reducedMotion ? 0 : time;
   snow(p, ambientTime, fixtures[house.theme].roof);
   hearthFire(p, house, ambientTime);
+  // Keep hazards in front of a following cat, especially on the train tracks.
+  const waiting = cat.trust < 1;
+  if (!waiting) drawCat(p, cat, ambientTime);
   if (hazards.watch) watchLight(p, hazards.watch);
   if (hazards.train) {
     const train = hazards.train;
@@ -966,6 +975,11 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera)
     }
   }
   santa(p, player, time, sneak, !!state.aim);
+  if (waiting) drawCat(p, cat, ambientTime);
+  if (!state.aim && !state.toss) {
+    const age = waiting ? 0 : time / 1000 - cat.joinedAt;
+    catMarker(p, cat, ambientTime, reducedMotion ? 0 : age, touch);
+  }
   if (hazards.watch) logCrates(p, hazards.watch.cover);
   const prompt = touch ? 'USE' : 'E';
   if (state.aim || state.toss) {
@@ -977,7 +991,8 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera)
   } else if (target) {
     caption(p, target.x, target.y - 49, prompt + '  DELIVER');
   } else if (notice) {
-    caption(p, notice.x, Math.max(46, notice.y), notice.text, notice.detail);
+    const x = touch && notice.friend ? betweenControls(notice.x, camera, touch) : notice.x;
+    caption(p, x, Math.max(46, notice.y), notice.text, notice.detail);
   } else if (state.ranged) {
     caption(p, state.ranged.x, state.ranged.y - 49, 'HOLD ' + prompt + ' TO TOSS',
       mixup && state.ranged.gift !== state.ranged.parcel ? (touch ? 'SWAP GIFT' : 'Q  SWAP GIFT') : '');
@@ -994,5 +1009,6 @@ export function drawTitle(ctx, house) {
   refreshments(p, house, false, 0);
   for (const bed of house.beds) stocking(p, bed, 0, false);
   const loftBed = house.beds.at(-1);
+  drawCat(p, { ...house.cat, x: loftBed.x + 64, y: loftBed.y, grounded: true, facing: -1 }, 0);
   santa(p, { x: loftBed.x - 29, y: loftBed.y, facing: 1 }, 0, true);
 }

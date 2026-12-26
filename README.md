@@ -31,6 +31,14 @@ Toy trains pause at each end of their tracks. Touch one and its whistle wakes th
 
 Milk and cookies quiet Santa’s boots. Sherry makes Santa sway and slide. Beer blurs the room and mixes up parcels. Whisky combines heavier movement and visual effects with parcel mix-ups. A treat affects the following house. In houses 3–5, the HUD shows the carried present as Santa approaches a stocking. When parcels get mixed up, compare Carrying and Needs, then use Q or Swap before delivering.
 
+## House cats
+
+Each house has a cat to befriend. Hold **Shift** or toggle **Sneak** within a few steps of the cat for half a second. Watch the bar under the heart fill. You can keep moving as long as you stay close on the same floor.
+
+Your new friend follows you around the house, halving the noise from footsteps, creaky stairs and landings. Bells, dogs, toy trains, the spotlight and missed throws are still dangerous. Try running up the cottage stairs with Pip, or jumping left from the inn’s middle shelf to find Maple.
+
+Reach the treat to keep that cat in your route photo. If you get caught, befriend the cat again on your retry. Collecting all five is optional and leaves points and stars unchanged.
+
 ## Gift tosses
 
 Stand still facing an empty stocking. When the toss prompt appears, hold **E** or **Use**. Release when the marker is in the green band. Farther targets need more power. The green band gets narrower after sherry, beer and whisky, with the tightest timing after whisky. The marker sweeps back and forth, so you can wait for another pass. Move or jump to cancel.

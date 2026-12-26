@@ -61,7 +61,7 @@
         <ol class="quick-guide-steps">
           <li>
             <span class="guide-icon"><svg aria-hidden="true"><use href="#i-controls"/></svg></span>
-            <div><h3>Stay quiet</h3><p><span class="keyboard-hint">Move with <kbd>←</kbd> <kbd>→</kbd>. Hold <kbd>Shift</kbd> to sneak near beds. Press <kbd>Space</kbd> to jump over toy trains.</span><span class="touch-hint">Hold an arrow to move. Tap Sneak to tiptoe past beds. Jump over toy trains.</span> Freeze when a dog listens.<span class="touch-hint"> Tap Menu to pause.</span></p></div>
+            <div><h3>Stay quiet</h3><p><span class="keyboard-hint">Move with <kbd>←</kbd> <kbd>→</kbd>. Hold <kbd>Shift</kbd> to sneak near beds. Press <kbd>Space</kbd> to jump over toy trains.</span><span class="touch-hint">Hold an arrow to move. Tap Sneak to tiptoe past beds. Jump over toy trains.</span> Freeze when a dog listens. Sneak beside a cat for quieter steps.<span class="touch-hint"> Tap Menu to pause.</span></p></div>
           </li>
           <li>
             <span class="guide-icon"><svg aria-hidden="true"><use href="#i-gift"/></svg></span>
@@ -130,6 +130,10 @@
               <p class="eyebrow" id="overlay-kicker"></p>
               <h2 id="overlay-title"></h2>
               <ul id="awards" class="awards" hidden></ul>
+              <figure id="cat-photo" hidden>
+                <canvas width="180" height="54" aria-hidden="true"></canvas>
+                <figcaption></figcaption>
+              </figure>
               <p id="overlay-copy"></p>
               <div id="overlay-options" class="overlay-options"></div>
               <div id="menu-actions" class="menu-actions" hidden>
@@ -146,7 +150,7 @@
 
       <div class="field-guide">
         <section class="guide-panel route-panel" aria-labelledby="route-title">
-          <h2 id="route-title"><svg><use href="#i-house"/></svg> Tonight’s route</h2>
+          <h2 id="route-title"><svg><use href="#i-house"/></svg> Tonight’s route <span id="friend-count"></span></h2>
           <ol id="route" class="route"></ol>
         </section>
         <section class="guide-panel controls-panel" aria-labelledby="controls-title">
@@ -160,6 +164,7 @@
             <div><dt><kbd>E</kbd></dt><dd>Use / hold to toss</dd></div>
             <div><dt><kbd>Q</kbd></dt><dd>Swap gift</dd></div>
           </dl>
+          <p id="cat-tip" role="status"></p>
         </section>
       </div>
     </div>
