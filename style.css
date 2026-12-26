@@ -185,11 +185,12 @@ h1 em { color: var(--rose); font-weight: 400; padding-right: .08em; }
 .guide-panel { min-width: 0; padding: 12px 15px; background: #1a202b; border: 1px solid #343945; border-radius: 9px; }
 .guide-panel h2 { display: flex; align-items: center; gap: 7px; color: #ece2d4; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
 .guide-panel h2 svg { width: 15px; height: 15px; color: var(--gold); }
-.route { display: grid; list-style: none; grid-template-columns: repeat(5, 1fr); padding: 0; gap: 6px; }
-.route li { display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 6px 5px 7px; border: 1px solid #303746; border-radius: 5px; color: #c6c1c4; text-align: center; font: 10px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.route { display: grid; list-style: none; grid-template-columns: repeat(8, 1fr); padding: 0; gap: 4px; }
+.route li { display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 6px 2px 7px; border: 1px solid #303746; border-radius: 5px; color: #c6c1c4; text-align: center; font: 10px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .route li[aria-current] { border-color: #a4695e; background: #3b2b31; color: #ffbaa7; }
-.route .visited { border-color: #587667; color: var(--mint); }
-.route svg { width: 11px; height: 11px; vertical-align: -2px; margin-right: 3px; }
+.route .visited { position: relative; border-color: #587667; color: var(--mint); }
+.route svg { display: none; }
+.route .visited svg { display: block; position: absolute; left: 3px; top: 17px; width: 11px; height: 11px; }
 .controls { display: flex; justify-content: space-between; gap: 7px; }
 .controls div { text-align: center; }
 .controls dt { white-space: nowrap; }
@@ -198,9 +199,11 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
 .page-footer { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px 0 22px; color: #aaa7ad; font: 9px var(--mono); letter-spacing: .15em; text-transform: uppercase; }
 .page-footer svg { width: 9px; height: 9px; color: #bc8964; }
 
+@media (max-width: 1100px) {
+  .field-guide { grid-template-columns: 1fr; }
+}
 @media (max-width: 800px) {
   .shell { width: calc(100% - 36px); }
-  .field-guide { grid-template-columns: 1fr; }
 }
 @media (pointer: coarse) {
   .keyboard-hint { display: none; }
@@ -241,7 +244,6 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
   .icon-button { width: 25px; height: 27px; }
   .icon-button svg { width: 13px; height: 13px; }
   .route li { padding-inline: 2px; font-size: 9px; }
-  .route svg { display: none; }
 }
 @media (pointer: coarse), (max-width: 620px) {
   .masthead { display: none; }
@@ -301,6 +303,9 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
     gap: 12px;
     pointer-events: none;
   }
+  /* Leave the upper balconies and the ground-floor stockings visible. */
+  .touch-controls.between-floors { top: 66%; }
+  .between-floors .action-pad { opacity: .78; }
   .touch-pad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 44px 50px; gap: 6px; width: clamp(100px, 14vw, 132px); }
   .touch-pad button {
     pointer-events: auto;
@@ -459,6 +464,6 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
 #cat-photo canvas { display: block; width: 100%; margin-bottom: 5px; border-radius: 6px; image-rendering: pixelated; }
 @media (max-height: 400px), (max-width: 620px) {
   #cat-photo { margin-block: 5px; }
-  #cat-photo canvas { width: auto; height: 60px; margin-inline: auto; }
+  #cat-photo canvas { width: min(100%, 320px); height: auto; margin-inline: auto; }
   .overlay { overflow: auto; align-items: safe center; }
 }

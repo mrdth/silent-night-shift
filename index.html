@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111721">
-  <meta name="description" content="Sneak Santa through five sleeping houses. Dodge toy trains, outwit listening dogs and fill 13 stockings for a shot at all 15 stars.">
+  <meta name="description" content="Sneak Santa through eight sleeping houses. Dodge toy trains, outwit listening dogs and fill 26 stockings for a shot at all 24 stars.">
   <title>Silent Night Shift</title>
   <link rel="stylesheet" href="./style.css">
   <script defer src="./vendor/phaser.min.js"></script>
@@ -45,12 +45,12 @@
         <div class="title-copy">
           <p class="eyebrow"><span></span> Christmas Eve &nbsp;·&nbsp; 11:58 PM</p>
           <h1 id="title">Silent Night <em>Shift</em></h1>
-          <p class="title-subtitle">Five houses. Thirteen stockings. Can you earn all 15 stars without waking a soul?</p>
+          <p class="title-subtitle">Eight houses. 26 stockings. Can you earn all 24 stars without waking a soul?</p>
           <div class="title-actions">
             <button class="primary-button play-button" id="play" type="button" disabled><svg aria-hidden="true"><use href="#i-play"/></svg> Play</button>
             <div class="route-score">
               <p class="micro" id="record-label">Perfect route</p>
-              <strong id="record-score">2,050 points</strong>
+              <strong id="record-score">3,800 points</strong>
             </div>
           </div>
         </div>
@@ -80,7 +80,7 @@
       <section class="game-frame" aria-label="Silent Night Shift game">
         <header class="game-hud">
           <div class="house-heading" id="house-heading">
-            <span id="house-count" class="count">01 <span>/ 05</span></span>
+            <span id="house-count" class="count">01 <span>/ 08</span></span>
             <div><p class="bonus-clock" title="Optional time bonus"><span aria-hidden="true">★</span> <span id="bonus-time"></span></p><h2 id="house-name">Mistletoe Cottage</h2></div>
           </div>
           <div class="house-heading" id="flight-heading" hidden>
@@ -131,7 +131,7 @@
               <h2 id="overlay-title"></h2>
               <ul id="awards" class="awards" hidden></ul>
               <figure id="cat-photo" hidden>
-                <canvas width="180" height="54" aria-hidden="true"></canvas>
+                <canvas width="288" height="54" aria-hidden="true"></canvas>
                 <figcaption></figcaption>
               </figure>
               <p id="overlay-copy"></p>

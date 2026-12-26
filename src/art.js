@@ -324,6 +324,38 @@ const fixtures = {
     ridge: [[0, 136], [38, 98], [66, 132], [100, 118], [160, 153], [412, 112], [576, 145]],
     village: [[54, 178, 14]],
   },
+  clock: {
+    roof: [[102, 54], [156, 22], [277, 35], [309, 7], [353, 7], [385, 35], [502, 22], [559, 54]],
+    chimney: [202, 10, 17], trim: '#b07049',
+    divider: 110, posts: [113, 260, 399, 549], walls: ['#543043', '#3e2839'],
+    windows: [[151, 43, 39, 30], [474, 44, 36, 29], [139, 133, 58, 37], [470, 133, 58, 37]],
+    lamps: [[220, 141], [438, 141]], wreath: [440, 55], hearth: 408, tree: 250,
+    ornaments: ['#ffd28c', '#e95156', '#7ed2c3'],
+    sky: ['#241431', '#935962'], forest: ['#724660', '#543552', '#31263e'], moon: [53, 59, 17],
+    ridge: [[0, 153], [24, 122], [48, 146], [88, 103], [134, 158], [400, 114], [576, 161]],
+    village: [[30, 170, 17], [47, 158, 22], [73, 166, 14]],
+  },
+  chalet: {
+    roof: [[99, 62], [194, 17], [292, 10], [383, 10], [474, 17], [564, 62]],
+    chimney: [150, 19, 17], trim: '#49757b',
+    divider: 122, posts: [113, 192, 475, 549], walls: ['#253b46', '#223241'],
+    windows: [[125, 136, 44, 33, 'frost'], [495, 55, 34, 28, 'frost']],
+    lamps: [[165, 57], [525, 145]], wreath: [442, 157], hearth: 214, tree: 390,
+    ornaments: ['#89fcd9', '#f9bc80', '#93b4ff'],
+    sky: ['#0b223a', '#34878a'], forest: ['#416484', '#274964', '#173049'], moon: [67, 67, 14],
+    ridge: [[0, 144], [34, 84], [71, 142], [103, 115], [145, 160], [372, 133], [576, 160]],
+    village: [[35, 168, 14], [62, 159, 22]],
+  },
+  palace: {
+    roof: [[101, 49], [147, 10], [202, 49], [265, 46], [291, 16], [334, 6], [377, 16], [404, 46], [467, 49], [520, 10], [564, 49]],
+    chimney: [444, 28, 18], trim: '#946999',
+    divider: 121, posts: [113, 202, 278, 388, 462, 549], walls: ['#3c2c57', '#2a2547'],
+    windows: [], lamps: [[195, 158], [475, 158]], wreath: [334, 107], hearth: 334, tree: 218,
+    ornaments: ['#f6a8e0', '#ffdd6d', '#90eaff'],
+    sky: ['#191334', '#7459a1'], forest: ['#56467c', '#3f3663', '#282548'], moon: [58, 44, 16],
+    ridge: [[0, 156], [28, 114], [53, 142], [79, 95], [129, 166], [381, 110], [576, 153]],
+    village: [[29, 157, 16], [49, 166, 14], [64, 149, 17], [86, 165, 12]],
+  },
   attic: {
     roof: [[101, 72], [162, 43], [275, 43], [328, 61], [369, 26], [419, 9], [512, 9], [542, 36], [558, 77]],
     chimney: [182, 25, 16], trim: '#72697e',
@@ -440,6 +472,99 @@ function picture(p, x, y, w, h, landscape) {
   }
 }
 
+export function aurora(p, index) {
+  const { ctx, rect } = p;
+  const colors = ['#61ffd1', '#9bbaff', '#ee98ff', '#73f8f8'];
+  for (let band = 0; band < 2; band++) {
+    const color = colors[(index + band * 2) % colors.length];
+    for (let x = 0; x < WIDTH; x += 2) {
+      const t = x / 53 + index * 1.7 + band * 2.8;
+      const fold = Math.sin(t + .65 * Math.sin(t * 2));
+      const y = Math.round(61 + band * 18 + 30 * fold + 12 * Math.cos(t * .6));
+      const h = 58 + 19 * Math.cos(t * 3) + 8 * Math.sin(x * 31);
+      const curtain = ctx.createLinearGradient(x, y - h, x, y + 16);
+      curtain.addColorStop(0, color + '00');
+      curtain.addColorStop(.72, color + '5c');
+      curtain.addColorStop(.82, color + '82');
+      curtain.addColorStop(1, color + '00');
+      ctx.globalAlpha = (.68 + .22 * Math.sin(t + 1) + .1 * Math.cos(x * 5));
+      rect(x, y - h, 2, Math.ceil(h) + 16, curtain);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function clockFace(p, x, y) {
+  const { rect, shape } = p;
+  for (const [r, color] of [[35, '#281f32'], [33, '#cb8352'], [31, '#854548'],
+    [29, '#ffce7d'], [27, '#ffde9c'], [21, '#f6bd79'], [19, '#ffd58b']]) {
+    pixelCircle(p, x, y, r, color);
+  }
+  for (let i = 0; i < 60; i++) {
+    const angle = i * Math.PI / 30;
+    const size = i % 5 ? 1 : 3;
+    rect(x + Math.sin(angle) * 25 - (size - 1) / 2, y + Math.cos(angle) * 25 - (size - 1) / 2,
+      size, size, i % 5 ? '#b87853' : '#643040');
+  }
+  shape([[x - 2, y], [x, y - 17], [x + 2, y], [x, y + 5]], '#5a3041');
+  shape([[x + 2, y], [x - 6, y - 23], [x - 2, y], [x + 1, y + 6]], '#5a3041');
+  pixelCircle(p, x, y, 4, '#642e43');
+  pixelCircle(p, x, y, 2, '#fff0aa');
+}
+
+function panorama(p) {
+  const { ctx, rect, shape } = p;
+  const sky = ctx.createLinearGradient(0, 32, 0, 173);
+  sky.addColorStop(0, '#0c2143');
+  sky.addColorStop(.74, '#376797');
+  sky.addColorStop(1, '#dba6b4');
+  rect(199, 28, 272, 148, '#141e32');
+  rect(202, 31, 266, 142, sky);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(202, 31, 266, 142);
+  ctx.clip();
+  aurora(p, 2);
+  const random = randomSource(513);
+  for (let i = 0; i < 110; i++) rect(202 + random() * 266, 31 + random() * 90, 1, 1, '#dbedffa1');
+  for (const [x, y] of [[240, 97], [306, 111], [400, 82], [455, 106]]) {
+    shape([[x - 93, 173], [x, y], [x + 83, 173]], '#2b4164');
+    shape([[x - 93, 173], [x, y], [x - 6, y + 23], [x - 2, y + 20], [x - 17, 173]], '#49628b');
+    shape([[x - 26, y + (173 - y) * .28], [x, y], [x + 23, y + (173 - y) * .28],
+      [x + 8, y + 11], [x + 6, y + 17], [x, y + 10], [x - 10, y + 19], [x - 8, y + 13]], '#a1c2dc');
+  }
+  for (let x = 200; x < 470; x += 12) tree(p, x, 175, 21 + random() * 30, '#1a2c46', '#233a53', '#6584a6');
+  ctx.restore();
+  for (let x = 202; x < 470; x += 44) {
+    rect(x, 31, 3, 142, '#17273b');
+    rect(x, 31, 1, 142, '#628599');
+  }
+  rect(199, 126, 272, 3, '#1a2b41');
+  rect(196, 175, 278, 3, '#638187');
+}
+
+function starWindow(p, x, y, height) {
+  const { rect, shape } = p;
+  for (const [width, color] of [[22, '#201934'], [20, '#c78f72'], [18, '#352549'], [16, '#6251a2']]) {
+    const top = y + 22 - width;
+    shape([[x - width, y + height], [x - width, top + width], [x, top],
+      [x + width, top + width], [x + width, y + height]], color);
+  }
+  for (const side of [-1, 1]) {
+    shape([[x, y + 9], [x + side * 15, y + 22], [x + side * 8, y + 28], [x, y + 21]], '#a279ba');
+    shape([[x + side * 15, y + 26], [x, y + 42], [x + side * 15, y + height - 3]], '#4687a4');
+    rect(x + side * 11, y + 30, 1, height - 30, '#272243');
+  }
+  rect(x - 1, y + 7, 2, height - 7, '#302544');
+  rect(x - 17, y + 29, 34, 2, '#302544');
+  rect(x - 22, y + height, 44, 3, '#ae7885');
+  pixelCircle(p, x, y + 30, 12, '#efa5af57');
+  shape([[x, y + 13], [x + 3, y + 26], [x + 13, y + 30], [x + 3, y + 33],
+    [x, y + 46], [x - 3, y + 33], [x - 13, y + 30], [x - 3, y + 26]], '#ffce84');
+  rect(x - 1, y + 24, 2, 13, '#fff2bd');
+  rect(x - 5, y + 29, 10, 2, '#fff2bd');
+}
+
 function roomDetails(p, theme, lights) {
   const { rect, shape } = p;
   switch (theme) {
@@ -482,6 +607,24 @@ function roomDetails(p, theme, lights) {
       rect(483, 63, 8, 3, '#c3b498');
       picture(p, 293, 155, 26, 20, true);
       garland(p, 157, 47, 44, 6, lights);
+      break;
+    case 'clock':
+      clockFace(p, 331, 57);
+      for (const x of [120, 402]) {
+        garland(p, x, 111, 142, 12, lights);
+        garland(p, x + 4, 41, 125, 9, lights);
+      }
+      break;
+    case 'chalet':
+      panorama(p);
+      garland(p, 197, 30, 136, 13, lights);
+      garland(p, 333, 30, 136, 13, lights);
+      break;
+    case 'palace':
+      for (const x of [150, 518]) starWindow(p, x, 32, 64);
+      for (const x of [160, 300, 368, 510]) starWindow(p, x, 123, 63);
+      starWindow(p, 334, 21, 52);
+      for (const x of [115, 465]) garland(p, x, 119, 85, 9, lights);
       break;
     case 'attic':
       for (const [x, y, w, h] of [[145, 152, 25, 31], [158, 159, 27, 24], [278, 202, 31, 19], [304, 188, 22, 33]]) {
@@ -648,10 +791,15 @@ function refreshments(p, house, ready, time) {
     const radius = 10 + Math.round(2 * Math.sin(time / 320));
     pixelCircle(p, x, y - 7, radius, '#ffdd7f2b');
   }
-  if (house.effect === 'milk' || house.effect === 'cocoa') {
+  if (house.effect === 'biscuit') {
+    for (const [dx, dy, w] of [[-1, -12, 3], [-6, -9, 13], [-4, -6, 9], [-5, -3, 4], [2, -3, 4]]) {
+      rect(x + dx, y + dy, w, 3, '#dc8954');
+    }
+    rect(x - 1, y - 8, 3, 3, '#fff4c6');
+  } else if (['milk', 'cocoa', 'mint'].includes(house.effect)) {
     rect(x - 6, y - 4, 6, 2, '#c58253');
     rect(x - 5, y - 5, 2, 1, '#e4ab63');
-    rect(x + 4, y - 7, 5, 7, house.effect === 'milk' ? '#f5e0bc' : '#a56069');
+    rect(x + 4, y - 7, 5, 7, house.effect === 'mint' ? '#7fd7b0' : house.effect === 'milk' ? '#f5e0bc' : '#a56069');
     rect(x + 5, y - 8, 4, 2, '#f7e2bc');
     rect(x + 9, y - 6, 2, 4, '#c69892');
   } else {
@@ -660,6 +808,52 @@ function refreshments(p, house, ready, time) {
     rect(x - 2, y - 6, 5, 3, '#e3b784');
     rect(x + 6, y - 5, 5, 5, '#bc7454');
     rect(x + 6, y - 5, 5, 1, '#f6ca8d');
+  }
+}
+
+function drawLift(p, lift) {
+  const { rect } = p;
+  const { w, dx, origin } = lift;
+  const x = Math.round(lift.x);
+  const y = Math.round(lift.y);
+  const middle = x + w / 2;
+  const pulley = dx ? 55 : 65;
+  const ink = '#271b32';
+  if (dx) {
+    const left = Math.min(origin.x, origin.x + dx);
+    rect(left, pulley - 5, w + Math.abs(dx), 4, ink);
+    rect(left, pulley - 4, w + Math.abs(dx), 1, '#d6a478');
+  }
+  for (const side of [-1, 1]) {
+    const post = middle + side * (w / 2 - 4);
+    const wheel = dx ? post : post + side * 10;
+    rect(wheel - 1, pulley, 3, y - pulley + 4, ink);
+    rect(wheel, pulley, 1, y - pulley + 2, '#e0995f');
+    for (let i = y - 6; i > pulley; i -= 7) rect(wheel - 1, i, 3, 2, '#b67752');
+    pixelCircle(p, wheel, pulley, 6, ink);
+    pixelCircle(p, wheel, pulley, 5, '#efb568');
+    pixelCircle(p, wheel, pulley, 3, '#80433e');
+    rect(wheel - 1, pulley - 1, 3, 3, '#ffdf86');
+    rect(Math.min(post, wheel) - 2, y + 1, Math.abs(post - wheel) + 4, 4, ink);
+    rect(Math.min(post, wheel), y + 2, Math.abs(post - wheel) + 1, 2, '#e69551');
+    rect(post - 2, y - 9, 5, 10, '#8a4045');
+    pixelCircle(p, post, y - 10, 8, '#ffae4038');
+    pixelCircle(p, post, y - 10, 3, '#ffaf47');
+    pixelCircle(p, post, y - 10, 2, '#fff7b2');
+  }
+  rect(x - 1, y - 1, w + 2, 11, ink);
+  rect(x, y, w, 2, '#fff1a0');
+  rect(x + 1, y + 2, w - 2, 6, '#c36936');
+  rect(x + 2, y + 3, w - 4, 4, '#853349');
+  rect(x + 3, y + 8, w - 6, 1, '#ffc65c');
+  for (const offset of [-18, -10, 10, 18]) rect(middle + offset - 1, y + 4, 2, 2, '#ffe489');
+  pixelCircle(p, middle, y + 5, 7, ink);
+  pixelCircle(p, middle, y + 5, 6, '#ffcd63');
+  pixelCircle(p, middle, y + 5, 5, '#773244');
+  for (let i = -3; i <= 3; i++) {
+    const tip = (2 - Math.abs(i)) * lift.direction;
+    if (dx) rect(middle + tip - 1, y + 5 + i, 2, 1, '#fff6a3');
+    else rect(middle + i, y + 5 + tip, 1, 2, '#fff6a3');
   }
 }
 
@@ -945,6 +1139,7 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera)
   const ambientTime = reducedMotion ? 0 : time;
   snow(p, ambientTime, fixtures[house.theme].roof);
   hearthFire(p, house, ambientTime);
+  for (const lift of state.lifts) drawLift(p, lift);
   // Keep hazards in front of a following cat, especially on the train tracks.
   const waiting = cat.trust < 1;
   if (!waiting) drawCat(p, cat, ambientTime);

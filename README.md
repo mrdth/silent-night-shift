@@ -1,6 +1,6 @@
 # Silent Night Shift
 
-A five-house Christmas Eve stealth platformer built with Phaser 3.
+A Christmas Eve stealth platformer built with Phaser 3. Deliver 26 gifts across eight houses, from Mistletoe Cottage to Starfall Palace.
 
 [Play Silent Night Shift](https://mrdth.github.io/silent-night-shift/)
 
@@ -26,10 +26,17 @@ Fill every stocking in a house, then visit its treat table. Sneak near sleepers 
 - **The Snowdrift Inn.** Jump the toy train as it approaches or bypass it on the balconies. Sneak under the bells and take a running jump across the gap.
 - **Lantern Lodge.** Cross behind the sweeping light or crouch behind a log crate. Climb up from the right and watch for the train on the loft.
 - **The Last Light.** Outrun the train downstairs, then sneak past the dog on the ice. Climb to the attic for cocoa.
+- **Clockwork Hall.** Jump onto the gold lift when it dips. Ride it up to the balconies and sneak under the bells. Tea is on the left.
+- **Aurora Chalet.** Jump the train, then climb the shelves on the right. Step onto the cable car when it docks to reach the far stocking. Ride back for cider.
+- **Starfall Palace.** Dodge the spotlight downstairs. The twin lifts move in opposite directions. Use them to reach the icy wings and jump to the high central balcony for a gingerbread star.
+
+Lifts pause at both ends. The gold arrow shows which way the lift will go next. Stand still on a moving lift to aim a gift toss. Release while the stocking is still in range.
 
 Toy trains pause at each end of their tracks. Touch one and its whistle wakes the house.
 
-Milk and cookies quiet Santa’s boots. Sherry makes Santa sway and slide. Beer blurs the room and mixes up parcels. Whisky combines heavier movement and visual effects with parcel mix-ups. A treat affects the following house. In houses 3–5, the HUD shows the carried present as Santa approaches a stocking. When parcels get mixed up, compare Carrying and Needs, then use Q or Swap before delivering.
+Milk and cookies quiet Santa’s boots. Sherry makes Santa sway and slide. Beer blurs the room and mixes up parcels. Whisky combines heavier movement and visual effects with parcel mix-ups. Hot cocoa restores steady footing, peppermint tea widens the green band for tosses, and spiced cider mixes up parcels.
+
+A treat affects the following house. In houses 3–8, the HUD shows the carried present as Santa approaches a stocking. When parcels get mixed up, compare Carrying and Needs, then use Q or Swap before delivering.
 
 ## House cats
 
@@ -37,7 +44,7 @@ Each house has a cat to befriend. Hold **Shift** or toggle **Sneak** within a fe
 
 Your new friend follows you around the house, halving the noise from footsteps, creaky stairs and landings. Bells, dogs, toy trains, the spotlight and missed throws are still dangerous. Try running up the cottage stairs with Pip, or jumping left from the inn’s middle shelf to find Maple.
 
-Reach the treat to keep that cat in your route photo. If you get caught, befriend the cat again on your retry. Collecting all five is optional and leaves points and stars unchanged.
+Reach the treat to keep that cat in your route photo. If you get caught, befriend the cat again on your retry. Collecting all eight is optional and leaves points and stars unchanged.
 
 ## Gift tosses
 
@@ -47,12 +54,12 @@ Try tossing over the train at the Snowdrift Inn or up to the attic from the ice 
 
 ## Sleigh flights
 
-After each of the first four houses, choose **Fly for extra time** or skip directly to **Next house**. Hold Space or press and hold the playfield to climb. Release to dive. Guide the reindeer through the trail of 15 golden sparks.
+After each of the first seven houses, choose **Fly for extra time** or skip directly to **Next house**. Hold Space or press and hold the playfield to climb. Release to dive. Guide the reindeer through the trail of 15 golden sparks.
 
-Every five sparks add one second to the next house’s time target, up to three extra seconds. You keep that time on retries. Sparks don’t count toward the 15 route stars or add points directly.
+Every five sparks add one second to the next house’s time target, up to three extra seconds. You keep that time on retries. Sparks don’t count toward the 24 route stars or add points directly.
 
 ## Scoring
 
 Each house offers three stars. Match every gift, clear the house on the first try, and reach the treat before the bonus clock expires. The clock starts on your first move, jump or toss attempt, stops while paused, and resets on a retry. You can still finish after it runs out.
 
-Correct gifts earn 100 points and wrong ones earn 35. Clearing a house earns 50 points, with 50 more for a first try and 50 for beating the clock. A perfect route is 15 stars and 2,050 points. Your best completed score is saved in this browser when local storage is available.
+Correct gifts earn 100 points and wrong ones earn 35. Clearing a house earns 50 points, with 50 more for a first try and 50 for beating the clock. A perfect route is 24 stars and 3,800 points. Your best completed score is saved in this browser when local storage is available.

@@ -23,6 +23,30 @@ function moveTowards(value, target, amount) {
   return Math.max(target, value - amount);
 }
 
+function moveLifts({ lifts, player }, elapsed) {
+  if (!lifts.length) return;
+  // Pause at both landings, then ease in and out of each crossing.
+  const travel = 1.8;
+  const dwell = 1.4;
+  const leg = travel + dwell;
+  const t = clamp((elapsed % leg - dwell) / travel, 0, 1);
+  const fraction = (1 - Math.cos(Math.PI * t)) / 2;
+  const outbound = elapsed % (leg * 2) < leg;
+  const progress = outbound ? fraction : 1 - fraction;
+  for (const lift of lifts) {
+    const { x, y, dx = 0, dy = 0 } = lift.origin;
+    const previousX = lift.x;
+    lift.direction = Math.sign(dx || dy) * (outbound ? 1 : -1);
+    lift.previousY = lift.y;
+    lift.x = x + dx * progress;
+    lift.y = y + dy * progress;
+    if (player.platform === lift) {
+      player.x += lift.x - previousX;
+      player.y = lift.y;
+    }
+  }
+}
+
 export class NightShift extends Phaser.Scene {
   constructor() {
     super('night-shift');
@@ -76,6 +100,7 @@ export class NightShift extends Phaser.Scene {
     this.commands.clear();
     this.state = {
       house,
+      lifts: (house.lifts ?? []).map(origin => ({ ...origin, origin, direction: Math.sign(origin.dx || origin.dy) })),
       cat: createCat(house.cat),
       hazards: setUpHazards(house),
       beds: house.beds.map((bed, index) => ({
@@ -99,7 +124,7 @@ export class NightShift extends Phaser.Scene {
       edgeGrace: 0,
       notice: null,
     };
-    this.surfaces = [...house.layout, ground].sort((a, b) => a.y - b.y);
+    this.surfaces = [...this.state.lifts, ...house.layout, ground].sort((a, b) => a.y - b.y);
     this.mode = 'playing';
     this.elapsed = 0;
     this.ui.closeDialog();
@@ -146,6 +171,7 @@ export class NightShift extends Phaser.Scene {
   move(dt) {
     const state = this.state;
     const player = state.player;
+    moveLifts(state, this.elapsed);
     const direction = Number(this.commands.held('right')) - Number(this.commands.held('left'));
     const sneak = this.commands.held('sneak');
     const speed = sneak ? 55 : 119;
@@ -170,7 +196,8 @@ export class NightShift extends Phaser.Scene {
       state.edgeGrace = 0;
       if (canDrop && (drop || this.commands.held('down'))) {
         player.y += 2;
-        player.vy = 35;
+        // A drop must outrun a descending lift.
+        player.vy = player.platform.dy ? 80 : 35;
       } else {
         player.vy = -JUMP_SPEED;
         this.sound.play('jump');
@@ -191,27 +218,23 @@ export class NightShift extends Phaser.Scene {
     const previousY = player.y;
     player.vy += GRAVITY * dt;
     player.y += player.vy * dt;
-    let landed = false;
-    let impact = 0;
-    if (player.vy >= 0) {
-      const surface = this.surfaces.find((platform) =>
-        overSurface(player, platform) &&
-        previousY <= platform.y && player.y >= platform.y);
-      if (surface) {
-        landed = !player.grounded;
-        impact = player.vy;
-        player.y = surface.y;
-        player.vy = 0;
-        player.platform = surface;
-      } else {
-        player.platform = null;
-      }
-    } else {
-      player.platform = null;
+    // Cross the top relative to the moving surface. A rider has already
+    // moved with it, so both heights are in the current frame.
+    const surface = this.surfaces.find(platform => {
+      const riding = player.grounded && player.platform === platform;
+      const top = riding ? platform.y : (platform.previousY ?? platform.y);
+      return overSurface(player, platform) && previousY <= top && player.y >= platform.y;
+    });
+    const landed = surface && !player.grounded;
+    const impact = landed ? player.vy : 0;
+    if (surface) {
+      player.y = surface.y;
+      player.vy = 0;
     }
-    player.grounded = !!player.platform;
-    if (landed && impact > 165) this.sound.play(sneak ? 'softLand' : 'land');
-    const caught = updateStealth(state, this.effect, dt, this.elapsed, landed ? impact : 0, this.sound);
+    player.platform = surface ?? null;
+    player.grounded = !!surface;
+    if (impact > 165) this.sound.play(sneak ? 'softLand' : 'land');
+    const caught = updateStealth(state, this.effect, dt, this.elapsed, impact, this.sound);
     if (caught) this.wakeUp(caught);
   }
 
@@ -408,7 +431,7 @@ export class NightShift extends Phaser.Scene {
       kicker: `★ ${this.stars} / ${houses.length * 3} stars`,
       title: 'Route complete',
       friends: this.friends,
-      copy: `All five houses are tucked in. You scored ${this.total.toLocaleString()} points. ${best}`,
+      copy: `All ${houses.length} houses are tucked in. You scored ${this.total.toLocaleString()} points. ${best}`,
       action: 'Play again',
       next: () => this.restartRoute(),
     });

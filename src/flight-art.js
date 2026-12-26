@@ -1,31 +1,9 @@
-import { giftBox, painter, pixelCircle, randomSource, santa, tree } from './art.js';
+import { aurora, giftBox, painter, pixelCircle, randomSource, santa, tree } from './art.js';
 import { gifts, HEIGHT, WIDTH } from './route.js';
 
 function glint({ rect }, x, y, r, color) {
   rect(x - r, y, r * 2 + 1, 1, color);
   rect(x, y - r, 1, r * 2 + 1, color);
-}
-
-function aurora(p, index) {
-  const { ctx, rect } = p;
-  const colors = ['#61ffd1', '#9bbaff', '#ee98ff', '#73f8f8'];
-  for (let band = 0; band < 2; band++) {
-    const color = colors[(index + band * 2) % colors.length];
-    for (let x = 0; x < WIDTH; x += 2) {
-      const t = x / 53 + index * 1.7 + band * 2.8;
-      const fold = Math.sin(t + .65 * Math.sin(t * 2));
-      const y = Math.round(61 + band * 18 + 30 * fold + 12 * Math.cos(t * .6));
-      const h = 58 + 19 * Math.cos(t * 3) + 8 * Math.sin(x * 31);
-      const curtain = ctx.createLinearGradient(x, y - h, x, y + 16);
-      curtain.addColorStop(0, color + '00');
-      curtain.addColorStop(.72, color + '5c');
-      curtain.addColorStop(.82, color + '82');
-      curtain.addColorStop(1, color + '00');
-      ctx.globalAlpha = (.68 + .22 * Math.sin(t + 1) + .1 * Math.cos(x * 5));
-      rect(x, y - h, 2, Math.ceil(h) + 16, curtain);
-    }
-  }
-  ctx.globalAlpha = 1;
 }
 
 // Paint the sky once, then scroll two seamless strips under the flight path.
@@ -35,7 +13,7 @@ export function drawSky(ctx, index) {
   const sky = ctx.createLinearGradient(0, 0, 0, 199);
   sky.addColorStop(0, '#0a1435');
   sky.addColorStop(.52, '#294278');
-  sky.addColorStop(.84, ['#a8799d', '#ac85ab', '#647ac2', '#5a9aba'][index]);
+  sky.addColorStop(.84, ['#a8799d', '#ac85ab', '#647ac2', '#5a9aba', '#b77a7e', '#4fa598', '#a76bab'][index]);
   sky.addColorStop(1, '#ffa889');
   p.rect(0, 0, WIDTH, HEIGHT, sky);
   aurora(p, index);

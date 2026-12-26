@@ -1,7 +1,7 @@
 import { catPortrait, groupPortrait } from './cat-art.js';
 import { drawTitle, painter } from './art.js';
 import { NightShift } from './game.js';
-import { gifts, HEIGHT, houses, WIDTH } from './route.js';
+import { gifts, HEIGHT, houses, perfectScore, WIDTH } from './route.js';
 
 const select = (id) => document.getElementById(id);
 const titleScreen = select('title-screen');
@@ -366,6 +366,7 @@ const ui = {
       else stop.removeAttribute('aria-current');
     });
     touchSwap.hidden = !effect.mixup;
+    touchControls.classList.toggle('between-floors', !!house.lifts);
   },
   setFlightView(flying) {
     gameScreen.classList.toggle('flying', flying);
@@ -556,8 +557,8 @@ playButton.addEventListener('click', () => {
 
 drawTitle(select('title-art').getContext('2d'), houses[0]);
 const bestScore = readBestScore();
-if (bestScore) {
-  setText(select('record-label'), 'Personal best');
-  setText(select('record-score'), `${bestScore.toLocaleString()} / 2,050`);
-}
+if (bestScore) setText(select('record-label'), 'Personal best');
+setText(select('record-score'), bestScore
+  ? `${bestScore.toLocaleString()} / ${perfectScore.toLocaleString()}`
+  : `${perfectScore.toLocaleString()} points`);
 playButton.disabled = false;

@@ -4,6 +4,9 @@ const coats = {
   tuxedo: ['#49445e', '#302e49', '#34314a', '#fff4df', '#ef6262'],
   calico: ['#fff0ce', '#d99e82', '#ee8c42', '#fff9e2', '#68bb97'],
   tabby: ['#a6a4b8', '#6c6885', '#5a526d', '#ffe8cc', '#ffc65d'],
+  cinnamon: ['#d98258', '#a95142', '#7e403c', '#ffe3b2', '#77f0d1'],
+  blue: ['#85bde0', '#596c9f', '#415385', '#e3fafa', '#ff829c'],
+  gold: ['#ffdc81', '#d39d59', '#e99b43', '#fff4d9', '#9879f3'],
   snow: ['#fff8ea', '#adc1e4', '#cddaf2', '#fffdf1', '#f07691'],
 };
 const ink = '#211c31';
@@ -124,12 +127,13 @@ export function catMarker(p, cat, time, age, touch) {
 
 export function groupPortrait(p, houses, friends) {
   const { rect } = p;
+  const width = p.ctx.canvas.width;
   const sky = p.ctx.createLinearGradient(0, 0, 0, 54);
   sky.addColorStop(0, '#202043');
   sky.addColorStop(1, '#ba7180');
-  rect(0, 0, 180, 54, sky);
-  for (let i = 0; i < 88; i++) rect(i * 83 % 180, i * 31 % 49, 1, 1, '#fff8e494');
-  for (let x = 0; x < 180; x++) {
+  rect(0, 0, width, 54, sky);
+  for (let i = 0; i < 88; i++) rect(i * 83 % width, i * 31 % 49, 1, 1, '#fff8e494');
+  for (let x = 0; x < width; x++) {
     const y = Math.round(2 + 8 * Math.abs(Math.sin(x * Math.PI / 60)));
     rect(x, y, 1, 2, ink);
     if (x % 8 === 2) {
@@ -139,9 +143,9 @@ export function groupPortrait(p, houses, friends) {
     rect(x, 46 + Math.sin(x / 9), 1, 9, '#e5dbda');
   }
   houses.forEach(({ cat }, i) => {
-    const x = i * 35 + 20;
+    const x = (i + .5) * width / houses.length;
     if (friends.has(i)) {
-      drawCat(p, { ...cat, x, y: 49, grounded: true, facing: i < 3 ? 1 : -1 }, i * 600);
+      drawCat(p, { ...cat, x, y: 49, grounded: true, facing: i < houses.length / 2 ? 1 : -1 }, i * 600);
       heart(p, x, 18, '#ff7284');
     } else {
       rect(x - 7, 36, 15, 13, '#516284');

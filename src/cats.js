@@ -35,7 +35,7 @@ export function updateCat({ cat, player, sneak }, dt, elapsed) {
   if (cat.moving) cat.facing = Math.sign(dx);
   else if (Math.abs(x - cat.x) > 3) cat.facing = Math.sign(x - cat.x);
   cat.x += Math.sign(dx) * Math.min(Math.abs(dx), 175 * dt);
-  cat.y = step.y;
+  cat.y = grounded && platform === step.platform ? platform.y : step.y;
   cat.grounded = step.grounded;
   return false;
 }
