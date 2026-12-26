@@ -1,4 +1,5 @@
 import { gifts, GROUND, HEIGHT, WIDTH } from './route.js';
+import { arcPoint, MARGIN } from './toss.js';
 
 const blankets = ['#a34b56', '#3c816e', '#636eae'];
 const bedTrim = ['#d57b76', '#8db59b', '#a2a5d2'];
@@ -782,7 +783,7 @@ function logCrates(p, cover) {
   }
 }
 
-export function santa(p, player, time, sneak) {
+export function santa(p, player, time, sneak, aiming = false) {
   const { rect } = p;
   const x = Math.round(player.x);
   const y = Math.round(player.y);
@@ -798,8 +799,14 @@ export function santa(p, player, time, sneak) {
   rect(-12, -12 + crouch, 3, 5 - crouch, '#b58072');
   rect(-6, -17 + bob + crouch, 13, 14 - crouch, '#ab3b52');
   rect(-5, -16 + bob + crouch, 10, 9 - crouch, '#d75861');
-  rect(4, -15 + crouch, 4, 6 - crouch, '#f17e71');
-  rect(7, -11, 2, 3, '#ead0ba');
+  if (aiming) {
+    rect(4, -14 + crouch, 7, 4, '#f17e71');
+    rect(9, -15, 3, 5 + crouch, '#fff0d9');
+    rect(12, -16, 3, 4, '#b64153');
+  } else {
+    rect(4, -15 + crouch, 4, 6 - crouch, '#f17e71');
+    rect(7, -11, 2, 3, '#ead0ba');
+  }
   rect(-6, -8, 13, 3, '#3e2839');
   rect(1, -8, 3, 2, '#f2c373');
   rect(-5, -5, 11, 2, '#f0dac1');
@@ -849,7 +856,83 @@ function caption(p, x, y, message, detail = '') {
   }
 }
 
-export function drawFrame(ctx, state, time, reducedMotion, touch, mixup) {
+function tossMeter(p, aim, x, y) {
+  const { rect, ctx } = p;
+  const ink = '#1b1c30';
+  const mint = '#83f6c4';
+  const rim = aim.hit ? mint : '#ffc47e';
+  const left = Math.round(x) - 50;
+  const sweetSpot = Math.round(left + aim.goal * 100);
+  const marker = Math.round(left + aim.power * 100);
+  // The marker's centre and green band share the same scale as the release check.
+  rect(left - 6, y - 15, 112, 28, ink);
+  rect(left - 5, y - 16, 110, 28, rim);
+  rect(left - 4, y - 15, 108, 26, '#282133');
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 8px monospace';
+  ctx.fillStyle = aim.hit ? mint : '#fff2d6';
+  ctx.fillText(aim.hit ? 'RELEASE!' : 'RELEASE IN GREEN', left + 50, y - 5);
+  rect(left, y, 100, 7, '#6e4954');
+  for (let i = 2; i < 100; i += 5) rect(left + i, y + 2, 1, 3, '#a2716d');
+  const radius = Math.round(MARGIN * 100);
+  rect(sweetSpot - radius, y, 2 * radius, 7, mint);
+  rect(sweetSpot - radius + 1, y + 1, 2 * radius - 2, 5, '#299779');
+  rect(sweetSpot - 1, y, 2, 7, mint);
+  rect(marker - 2, y - 2, 5, 11, ink);
+  rect(marker - 1, y - 2, 3, 11, '#fff9dd');
+  rect(marker - 3, y - 2, 7, 2, '#fff9dd');
+}
+
+function tossArt(p, state, time, touch, camera) {
+  const { aim, toss } = state;
+  const shot = aim || toss;
+  const { rect } = p;
+  const { bed, hit } = shot;
+  const color = hit ? '#85ffd1' : '#ffbf70';
+  const progress = aim ? 0 : toss.age / toss.travel;
+  const parcel = arcPoint(shot, progress);
+
+  // Frame the intended stocking even when a weak throw would fall well short.
+  const x = bed.x + 1;
+  const y = bed.y - 15;
+  pixelCircle(p, x, y, 15, hit ? '#7dfdda33' : '#ffbc5226');
+  for (const dx of [-1, 1]) {
+    for (const dy of [-1, 1]) {
+      rect(x + dx * 11 - (dx > 0 ? 5 : 0), y + dy * 11, 7, 2, color);
+      rect(x + dx * 11, y + dy * 11 - (dy > 0 ? 5 : 0), 2, 7, color);
+    }
+  }
+  if (aim) {
+    const center = (aim.x + x) / 2;
+    const pad = touch ? Math.min(155, camera.width / 2) : 59;
+    const meterX = Math.max(camera.scrollX + pad, Math.min(camera.scrollX + camera.width - pad, center));
+    const above = Math.min(aim.y, bed.y - 21) - Math.round(aim.height) - 28;
+    // On phones keep the gauge between the HUD and thumb pads, or below attic shots.
+    const meterY = touch ? (above < 45 ? 179 : 55) : Math.max(18, above);
+    tossMeter(p, aim, meterX, meterY);
+    for (let i = 0; i < 16; i++) {
+      const t = (i + time / 180 % 1) / 16;
+      const dot = arcPoint(shot, t);
+      rect(dot.x - 1, dot.y - 1, 4, 4, '#201a2d88');
+      rect(dot.x, dot.y, 2, 2, i % 3 ? color : '#fff9d7');
+    }
+    if (!hit) {
+      rect(aim.endX - 4, aim.endY, 9, 2, color);
+      rect(aim.endX, aim.endY - 4, 1, 9, color);
+    }
+  } else {
+    for (let i = 1; i <= 20 && i / 32 < progress; i++) {
+      const dot = arcPoint(shot, progress - i / 32);
+      const size = i < 7 ? 3 : i < 14 ? 2 : 1;
+      rect(dot.x, dot.y, size, size, i % 2 ? color : '#fff3c0');
+      if (i % 3 === 0) rect(dot.x, dot.y + (i % 2 ? -i : i) / 2, 1, 1, color);
+    }
+  }
+  pixelCircle(p, parcel.x, parcel.y, 11, hit ? '#8fffc43a' : '#ffe07f3a');
+  giftBox(p, parcel.x - 4, parcel.y + 4, gifts[bed.parcel]);
+}
+
+export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera) {
   const { house, hazards, beds, ready, target, player, sneak, notice } = state;
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   const p = painter(ctx);
@@ -860,7 +943,7 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup) {
   if (hazards.train) {
     const train = hazards.train;
     toyTrain(p, train, ambientTime);
-    if (player.y === train.y && Math.abs(player.x - train.x) < 80) {
+    if (player.y === train.y && Math.abs(player.x - train.x) < (state.aim ? 40 : 80)) {
       caption(p, train.x, train.y - 34, 'JUMP!');
     }
   }
@@ -882,10 +965,12 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup) {
       p.ctx.fillText('z', headX + 6, bed.y - 32 + rise);
     }
   }
-  santa(p, player, time, sneak);
+  santa(p, player, time, sneak, !!state.aim);
   if (hazards.watch) logCrates(p, hazards.watch.cover);
   const prompt = touch ? 'USE' : 'E';
-  if (target === 'treat') {
+  if (state.aim || state.toss) {
+    tossArt(p, state, ambientTime, touch, camera);
+  } else if (target === 'treat') {
     caption(p, house.table.x, house.table.y - 39, prompt + '  TAKE TREAT');
   } else if (target && mixup) {
     caption(p, target.x, target.y - 49, touch ? 'SWAP / USE' : 'Q  SWAP / E  DELIVER');
@@ -893,6 +978,9 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup) {
     caption(p, target.x, target.y - 49, prompt + '  DELIVER');
   } else if (notice) {
     caption(p, notice.x, Math.max(46, notice.y), notice.text, notice.detail);
+  } else if (state.ranged) {
+    caption(p, state.ranged.x, state.ranged.y - 49, 'HOLD ' + prompt + ' TO TOSS',
+      mixup && state.ranged.gift !== state.ranged.parcel ? (touch ? 'SWAP GIFT' : 'Q  SWAP GIFT') : '');
   }
 }
 

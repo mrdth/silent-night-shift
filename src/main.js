@@ -136,7 +136,10 @@ window.addEventListener('keydown', (event) => {
   heldKeys.set(event.code, action);
   queue(action);
 });
-window.addEventListener('keyup', (event) => heldKeys.delete(event.code));
+window.addEventListener('keyup', (event) => {
+  if (heldKeys.get(event.code) === 'interact') pending.add('release');
+  heldKeys.delete(event.code);
+});
 window.addEventListener('blur', () => input.clear());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) input.clear();
@@ -153,6 +156,7 @@ for (const button of document.querySelectorAll('[data-action]')) {
   });
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     button.addEventListener(name, (event) => {
+      if (name === 'pointerup' && heldPointers.get(event.pointerId) === 'interact') pending.add('release');
       if (heldPointers.delete(event.pointerId)) showHeldDirections();
     });
   }
@@ -244,6 +248,9 @@ const soundProfiles = {
   softLand: [73, 38, .07, .025, 'sine'],
   swap: [370, 280, .07, .055, 'triangle'],
   gift: [630, 940, .16, .066, 'sine'],
+  aim: [890, 1080, .075, .03, 'sine'],
+  toss: [240, 800, .21, .035, 'sine'],
+  thud: [143, 39, .22, .12, 'triangle'],
   treat: [430, 710, .26, .07, 'sine'],
   caught: [180, 67, .32, .08, 'triangle'],
   creak: [115, 63, .115, .045, 'triangle'],
@@ -384,7 +391,7 @@ const ui = {
     stop.classList.add('visited');
     stop.replaceChildren(icon('check'), houses[index].short);
   },
-  update({ count, required, alert: level, score, remaining, listening, ready, target, mixup, treatHint, playing }) {
+  update({ count, required, alert: level, score, remaining, listening, ready, target, ranged, aiming, mixup, treatHint, playing }) {
     setText(select('stockings'), `${count} / ${required}`);
     setText(select('score'), String(score).padStart(4, '0'));
     setText(bonusTime, remaining ? `${remaining}s bonus` : 'Bonus over');
@@ -413,6 +420,9 @@ const ui = {
       message = 'Freeze! The dog is listening.';
     } else if (target === 'treat') {
       message = `${interact} to take the treat.`;
+    } else if (ranged) {
+      const hint = aiming ? 'Release in the green to throw.' : `Hold ${this.isTouch() ? 'Use' : 'E'} to aim a toss.`;
+      message = mixup ? `Needs ${needed}. Holding ${carried}. ${hint}` : hint;
     } else if (target) {
       const swap = this.isTouch() ? 'Tap Swap' : 'Press Q';
       message = mixup

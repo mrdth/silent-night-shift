@@ -3,6 +3,7 @@ import { advanceFlight, createFlight } from './flight.js';
 import { drawFlight, drawSky } from './flight-art.js';
 import { effects, gifts, GROUND, HEIGHT, houses, WIDTH } from './route.js';
 import { isIcy, setUpHazards, updateStealth } from './stealth.js';
+import { aimToss, tossTarget } from './toss.js';
 
 const GRAVITY = 560;
 const JUMP_SPEED = 241;
@@ -81,6 +82,9 @@ export class NightShift extends Phaser.Scene {
       })),
       player: { x: SPAWN_X, y: GROUND, vx: 0, vy: 0, facing: 1, grounded: true, platform: ground },
       target: null,
+      ranged: null,
+      aim: null,
+      toss: null,
       sneak: false,
       ready: false,
       noise: 0,
@@ -116,9 +120,11 @@ export class NightShift extends Phaser.Scene {
 
     this.move(dt);
     if (this.mode !== 'playing') return;
+    this.advanceToss(dt);
+    if (this.mode !== 'playing') return;
     this.findTarget();
     if (this.commands.take('swap')) this.swapGift();
-    if (this.commands.take('interact')) this.interact();
+    this.interact(dt);
     if (this.mode !== 'playing') return;
     this.publish();
     this.renderFrame();
@@ -140,7 +146,7 @@ export class NightShift extends Phaser.Scene {
     player.x = clamp(player.x + player.vx * dt, 8, 548);
 
     const jump = this.commands.take('jump');
-    if (state.runTime || direction || jump) state.runTime += dt;
+    if (state.runTime || direction || jump || state.aim) state.runTime += dt;
     // Accept jumps just before landing or just after walking off an edge.
     state.jumpBuffer = jump ? .12 : Math.max(0, state.jumpBuffer - dt);
     state.edgeGrace = player.grounded ? .09 : Math.max(0, state.edgeGrace - dt);
@@ -197,30 +203,73 @@ export class NightShift extends Phaser.Scene {
   }
 
   findTarget() {
-    const { player, beds, ready, house } = this.state;
-    this.state.target = null;
-    if (!player.grounded) return;
-    this.state.target = beds.find((bed) => !bed.delivered &&
+    const state = this.state;
+    const { player, beds, ready, house } = state;
+    state.target = null;
+    state.ranged = null;
+    if (!player.grounded || state.toss) return;
+    state.target = beds.find((bed) => !bed.delivered &&
       Math.abs(bed.x - player.x) <= 20 && bed.y === player.y) || null;
-    if (ready && player.y === house.table.y && Math.abs(house.table.x - player.x) <= 22) this.state.target = 'treat';
+    if (ready && player.y === house.table.y && Math.abs(house.table.x - player.x) <= 22) state.target = 'treat';
+    if (!state.target) state.ranged = tossTarget(state);
   }
 
   swapGift() {
-    const { target } = this.state;
+    const target = this.state.target || this.state.ranged;
     if (!this.effect.mixup || !target || target === 'treat') return;
     target.parcel = (target.parcel + 1) % gifts.length;
     this.sound.play('swap');
   }
 
-  interact() {
+  interact(dt) {
     const state = this.state;
-    const { target } = state;
-    if (!target) return;
-    if (target === 'treat') {
-      this.finishHouse();
+    const pressed = this.commands.take('interact');
+    const released = this.commands.take('release');
+    if (pressed && state.target) {
+      if (state.target === 'treat') this.finishHouse();
+      else this.deliver(state.target);
+    }
+    if (state.aim && state.ranged !== state.aim.bed) state.aim = null;
+    if (state.ranged && this.commands.held('interact') && (pressed || state.aim)) {
+      const duration = (state.aim?.duration ?? 0) + dt;
+      const aim = aimToss(state.player, state.ranged, duration);
+      if (aim.hit && !state.aim?.hit) this.sound.play('aim');
+      state.aim = aim;
+      state.notice = null;
+    } else if (state.aim) {
+      // Only an actual release throws. Losing focus or cancelling a touch disarms it.
+      if (released && state.aim.duration >= .1) {
+        state.toss = { ...state.aim, age: 0 };
+        state.ranged = null;
+        this.sound.play('toss');
+      }
+      state.aim = null;
+    }
+  }
+
+  advanceToss(dt) {
+    const state = this.state;
+    const toss = state.toss;
+    if (!toss) return;
+    toss.age += dt;
+    if (toss.age < toss.travel) return;
+    state.toss = null;
+    if (toss.hit) {
+      this.deliver(toss.bed, true);
       return;
     }
+    state.noise = Math.min(100, state.noise + 45);
+    state.alert = Math.max(state.alert, state.noise);
+    this.sound.play('thud');
+    state.notice = {
+      text: toss.power < toss.goal ? 'TOO SHORT!' : 'TOO FAR!',
+      x: toss.endX, y: toss.endY - 35, until: this.elapsed + .85,
+    };
+    if (state.noise >= 100) this.wakeUp('miss');
+  }
 
+  deliver(target, thrown = false) {
+    const state = this.state;
     const correct = target.gift === target.parcel;
     target.delivered = true;
     if (correct) target.sparkleAt = this.elapsed * 1000;
@@ -228,7 +277,7 @@ export class NightShift extends Phaser.Scene {
     state.score += correct ? 100 : 35;
     state.ready = state.beds.every((bed) => bed.delivered);
     state.notice = {
-      text: correct ? '+100  NICE DELIVERY' : '+35  WRONG GIFT',
+      text: correct ? (thrown ? '+100  BULLSEYE!' : '+100  NICE DELIVERY') : '+35  WRONG GIFT',
       detail: state.ready ? state.house.table.hint : '',
       x: target.x,
       y: target.y - 49,
@@ -248,6 +297,7 @@ export class NightShift extends Phaser.Scene {
       train: ['The whistle blew!', 'Jump over the toy train as it rolls toward you. Watch the ends of the track where it turns around.'],
       light: ['The light caught you!', 'Wait for the beam to pass or crouch behind the log crates.'],
       noise: ['You woke someone!', 'Sneak to quiet your footsteps and soften your landings.'],
+      miss: ['What a thump!', 'Release in the green to land a quiet toss. You can also walk up and deliver by hand.'],
     }[cause];
     this.ui.dialog({
       kicker: 'Household awake',
@@ -360,6 +410,7 @@ export class NightShift extends Phaser.Scene {
       return;
     }
     if (this.mode !== 'playing' && this.mode !== 'flying') return;
+    this.state.aim = null;
     this.mode = 'paused';
     this.ui.dialog({
       kicker: this.flight ? 'Flight paused' : 'Route paused',
@@ -382,7 +433,9 @@ export class NightShift extends Phaser.Scene {
       remaining: Math.max(0, Math.ceil(state.targetTime - state.runTime)),
       listening: state.hazards.dog?.listening,
       ready: state.ready,
-      target: state.target,
+      target: state.target || state.ranged,
+      ranged: !!state.ranged,
+      aiming: !!state.aim,
       mixup: this.effect.mixup,
       treatHint: state.house.table.hint,
       playing: this.mode === 'playing',
@@ -392,7 +445,7 @@ export class NightShift extends Phaser.Scene {
   renderFrame() {
     this.followSanta();
     drawFrame(this.foreground.context, this.state, this.elapsed * 1000,
-      this.reducedMotion.matches, this.ui.isTouch(), this.effect.mixup);
+      this.reducedMotion.matches, this.ui.isTouch(), this.effect.mixup, this.cameras.main);
     this.foreground.refresh();
   }
 }
