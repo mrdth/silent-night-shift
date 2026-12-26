@@ -172,6 +172,20 @@
       "metrics": {
         "linesOfCode": 4317
       }
+    },
+    {
+      "number": 12,
+      "title": "Toys tumble out of dreams",
+      "summary": "Each sleeper dreams of a teddy, train or book. Compare the picture with Santa’s parcel when labels get mixed up. Match the wish and a heart sparkles as the toy drops onto the quilt. The sleepers stir when you make noise, and Santa and his ghost have new pixel art and animations.",
+      "commit": "54d94cbbcf9c8bd5923936f48df769fc7909e528",
+      "date": "2026-12-26",
+      "screenshot": {
+        "path": "screenshots/round-12.webp",
+        "alt": "At Aurora Chalet, a book drops from a sparkling heart toward the quilt beside Santa and Blue. Teddy bears and a toy train float in the other sleepers’ dreams."
+      },
+      "metrics": {
+        "linesOfCode": 4622
+      }
     }
   ]
 }
