@@ -144,6 +144,20 @@
       "metrics": {
         "linesOfCode": 3538
       }
+    },
+    {
+      "number": 10,
+      "title": "Ghost races in all eight houses",
+      "summary": "Pick any house and race a blue Santa who follows a recorded run. Each delivery shows how far ahead or behind you are. Beat the staff time to earn a gold star and race your own fastest run next time.",
+      "commit": "c46aec5d975df9cb0b50841703eefaebb7de30c1",
+      "date": "2026-12-26",
+      "screenshot": {
+        "path": "screenshots/round-10.webp",
+        "alt": "Santa leads the blue ghost up the stairs at Mistletoe Cottage. The first gift split shows a 1.02-second lead."
+      },
+      "metrics": {
+        "linesOfCode": 4102
+      }
     }
   ]
 }
