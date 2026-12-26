@@ -74,6 +74,20 @@
       "metrics": {
         "linesOfCode": 2121
       }
+    },
+    {
+      "number": 5,
+      "title": "Five distinct winter houses",
+      "summary": "Each stop now has its own snowy roofline, scenery, and interior, from Holly House’s timber gables to the icy windows at The Last Light. The Snowdrift Inn gets a grandfather clock, and fireplaces flicker across the route. The title screen also previews the star challenge and hazards, and shows the browser’s personal best.",
+      "commit": "0e524b2344d6bd9e8206bca6dbf72d43a6a6bb40",
+      "date": "2026-12-26",
+      "screenshot": {
+        "path": "screenshots/round-5.webp",
+        "alt": "Santa jumps between the Snowdrift Inn’s balconies beside a grandfather clock and hanging bells, with a toy train and lit fireplace downstairs."
+      },
+      "metrics": {
+        "linesOfCode": 2373
+      }
     }
   ]
 }
