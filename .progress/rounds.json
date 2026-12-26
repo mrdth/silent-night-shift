@@ -130,6 +130,20 @@
       "metrics": {
         "linesOfCode": 3288
       }
+    },
+    {
+      "number": 9,
+      "title": "Three mountain houses and moving lifts",
+      "summary": "Santa’s route grows from five houses to eight, doubling the stockings to 26. Ride the lift at Clockwork Hall, toss a gift from Aurora Chalet’s cable car and time the twin lifts at Starfall Palace. The climb adds three cats, three sleigh flights and nine more stars.",
+      "commit": "6a03ffac5206122647d33de1edad08fdab6332eb",
+      "date": "2026-12-26",
+      "screenshot": {
+        "path": "screenshots/round-9.webp",
+        "alt": "Santa and Blue ride the gold cable car over a toy train at Aurora Chalet. The northern lights shine through the tall windows behind them."
+      },
+      "metrics": {
+        "linesOfCode": 3538
+      }
     }
   ]
 }
