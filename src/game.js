@@ -1,4 +1,6 @@
 import { drawFrame, drawHouse } from './art.js';
+import { advanceFlight, createFlight } from './flight.js';
+import { drawFlight, drawSky } from './flight-art.js';
 import { effects, gifts, GROUND, HEIGHT, houses, WIDTH } from './route.js';
 import { isIcy, setUpHazards, updateStealth } from './stealth.js';
 
@@ -42,6 +44,10 @@ export class NightShift extends Phaser.Scene {
 
   resizeView(width) {
     if (this.scale.gameSize.width !== width) this.scale.resize(width, HEIGHT);
+    if (this.flight) {
+      this.renderFlight();
+      return;
+    }
     this.followSanta();
   }
 
@@ -56,11 +62,13 @@ export class NightShift extends Phaser.Scene {
     this.total = 0;
     this.stars = 0;
     this.attempts = 0;
+    this.timeBonus = 0;
     this.effect = effects.fresh;
     this.startHouse();
   }
 
   startHouse() {
+    this.flight = null;
     const house = houses[this.index];
     this.commands.clear();
     this.state = {
@@ -79,6 +87,7 @@ export class NightShift extends Phaser.Scene {
       alert: 0,
       score: 0,
       runTime: 0,
+      targetTime: house.par + this.timeBonus,
       jumpBuffer: 0,
       edgeGrace: 0,
       notice: null,
@@ -95,8 +104,12 @@ export class NightShift extends Phaser.Scene {
   }
 
   update(_, delta) {
-    if (this.mode !== 'playing') return;
     const dt = Math.min(.035, delta / 1000);
+    if (this.mode === 'flying') {
+      this.updateFlight(dt);
+      return;
+    }
+    if (this.mode !== 'playing') return;
     this.elapsed += dt;
     const state = this.state;
     if (state.notice && state.notice.until < this.elapsed) state.notice = null;
@@ -247,10 +260,10 @@ export class NightShift extends Phaser.Scene {
 
   finishHouse() {
     this.mode = 'treat';
-    const { house, beds, runTime } = this.state;
+    const { house, beds, runTime, targetTime } = this.state;
     const perfect = beds.every((bed) => bed.parcel === bed.gift);
     const firstTry = this.attempts === 0;
-    const fast = runTime <= house.par;
+    const fast = runTime <= targetTime;
     const points = this.state.score + 50 + (firstTry ? 50 : 0) + (fast ? 50 : 0);
     this.total += points;
     this.stars += [perfect, firstTry, fast].filter(Boolean).length;
@@ -269,19 +282,57 @@ export class NightShift extends Phaser.Scene {
       awards: [
         { earned: perfect, label: 'Right gifts' },
         { earned: firstTry, label: 'First try' },
-        { earned: fast, label: `${(Math.ceil(runTime * 10) / 10).toFixed(1)} / ${house.par}s` },
+        { earned: fast, label: `${(Math.ceil(runTime * 10) / 10).toFixed(1)} / ${targetTime}s` },
       ],
       action: last ? 'Finish route' : 'Next house',
-      next: () => {
-        if (last) {
-          this.finishRoute();
-        } else {
-          this.index++;
-          this.attempts = 0;
-          this.effect = condition;
-          this.startHouse();
-        }
-      },
+      next: () => last ? this.finishRoute() : this.nextHouse(),
+      fly: last ? null : () => this.startFlight(),
+    });
+  }
+
+  nextHouse() {
+    this.timeBonus = this.flight?.bonus ?? 0;
+    this.effect = effects[this.state.house.effect];
+    this.index++;
+    this.attempts = 0;
+    this.startHouse();
+  }
+
+  startFlight() {
+    this.mode = 'flying';
+    this.flight = createFlight(this.index);
+    this.flight.layers = drawSky(this.backdrop.context, this.index);
+    this.backdrop.refresh();
+    this.ui.closeDialog();
+    this.ui.flight(houses[this.index + 1]);
+    this.renderFlight();
+  }
+
+  renderFlight() {
+    const camera = this.cameras.main;
+    camera.setScroll(0, 0);
+    drawFlight(this.foreground.context, this.flight, camera.width, this.reducedMotion.matches);
+    this.foreground.refresh();
+  }
+
+  updateFlight(dt) {
+    const flight = this.flight;
+    const { count, time, bonus } = flight;
+    const climb = this.commands.take('jump') || this.commands.held('jump');
+    advanceFlight(flight, dt, climb);
+    if (!flight.time) return;
+    if (!time || count !== flight.count) this.ui.flightStatus(flight);
+    if (count !== flight.count) this.sound.play(flight.bonus > bonus ? 'bonus' : 'spark');
+    this.renderFlight();
+    if (!flight.finished) return;
+    const destination = houses[this.index + 1];
+    this.mode = 'landed';
+    this.ui.dialog({
+      kicker: `${flight.count} / ${flight.sparks.length} sparks · ${destination.name}`,
+      title: flight.bonus ? `+${flight.bonus}s on the clock!` : 'Safe landing',
+      copy: `Your time target is ${destination.par + flight.bonus}s. ${effects[this.state.house.effect].message}`,
+      action: 'Next house',
+      next: () => this.nextHouse(),
     });
   }
 
@@ -304,16 +355,17 @@ export class NightShift extends Phaser.Scene {
 
   togglePause() {
     if (this.mode === 'paused') {
-      this.mode = 'playing';
+      this.mode = this.flight ? 'flying' : 'playing';
       this.ui.closeDialog();
       return;
     }
-    if (this.mode !== 'playing') return;
+    if (this.mode !== 'playing' && this.mode !== 'flying') return;
     this.mode = 'paused';
     this.ui.dialog({
-      kicker: 'Route paused',
+      kicker: this.flight ? 'Flight paused' : 'Route paused',
       title: 'Taking a breather?',
-      copy: this.state.ready ? this.state.house.table.hint : this.state.house.hint,
+      copy: this.flight ? 'Hold to climb and release to dive. Catch five sparks for each extra second in the next house.' :
+        this.state.ready ? this.state.house.table.hint : this.state.house.hint,
       action: 'Resume',
       next: () => this.togglePause(),
     });
@@ -327,7 +379,7 @@ export class NightShift extends Phaser.Scene {
       required: state.beds.length,
       alert: Math.round(state.alert),
       score: this.total + state.score,
-      remaining: Math.max(0, Math.ceil(state.house.par - state.runTime)),
+      remaining: Math.max(0, Math.ceil(state.targetTime - state.runTime)),
       listening: state.hazards.dog?.listening,
       ready: state.ready,
       target: state.target,

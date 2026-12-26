@@ -393,3 +393,52 @@ kbd { display: inline-block; padding: 3px 5px; min-width: 19px; border: 1px soli
 @media (prefers-reduced-motion: reduce) {
   #game canvas { filter: none; }
 }
+
+.fly-button { color: #ffe6a8; border-color: #a27d4f; background: #423239; font-weight: 700; }
+.fly-button:hover { background: #613e40; }
+#flight-heading .count { color: #8dedd3; background: #19303c; border-color: #396571; }
+#flight-heading svg { width: 24px; height: 24px; }
+#spark-meter { display: flex; color: #424c61; }
+#spark-meter svg { width: clamp(9px, 1.25vw, 17px); }
+#spark-meter svg:nth-child(5n+6) { margin-left: 7px; }
+#spark-meter .caught { color: #ffdc89; filter: drop-shadow(0 0 3px #fda13877); }
+#flight-pad {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#flight-hint {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94%, 395px);
+  padding: 9px 6px;
+  border: 1px solid #728da5;
+  border-radius: 8px;
+  background: #131b31ed;
+  font-size: clamp(11px, 2.5vw, 13px);
+  color: #ffda92;
+}
+#flight-hint strong { display: block; color: var(--paper); margin-bottom: 3px; font-size: 1.12em; }
+.flying .controls, #game-screen:not(.flying) .flight-guide { display: none; }
+.flight-guide { color: #cbc4c3; font-size: 12px; }
+.flight-guide strong { display: inline-block; color: var(--gold); margin-left: 8px; }
+@media (pointer: coarse), (max-width: 620px) {
+  .fly-button { min-height: 44px; }
+  .playing #flight-stats { gap: 5px; }
+  .playing #flight-stats .stat { display: grid; gap: 3px; }
+  #spark-meter svg { width: clamp(8px, 2vw, 13px); }
+  #spark-meter svg:nth-child(5n+6) { margin-left: 4px; }
+  @media (orientation: landscape) and (max-width: 675px) {
+    #spark-meter { display: none; }
+    .playing #flight-stats { gap: 14px; }
+  }
+}

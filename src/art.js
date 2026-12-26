@@ -3,7 +3,7 @@ import { gifts, GROUND, HEIGHT, WIDTH } from './route.js';
 const blankets = ['#a34b56', '#3c816e', '#636eae'];
 const bedTrim = ['#d57b76', '#8db59b', '#a2a5d2'];
 
-function painter(ctx) {
+export function painter(ctx) {
   function rect(x, y, w, h, color) {
     ctx.fillStyle = color;
     ctx.fillRect(Math.round(x), Math.round(y), w, h);
@@ -21,7 +21,7 @@ function painter(ctx) {
   return { ctx, rect, shape };
 }
 
-function randomSource(seed) {
+export function randomSource(seed) {
   let state = seed;
   return () => {
     state = (Math.imul(1664525, state) + 1013904223) >>> 0;
@@ -29,14 +29,14 @@ function randomSource(seed) {
   };
 }
 
-function pixelCircle(p, x, y, radius, color) {
+export function pixelCircle(p, x, y, radius, color) {
   for (let dy = -radius; dy <= radius; dy++) {
     const width = Math.round(Math.sqrt(radius ** 2 - dy ** 2));
     p.rect(x - width, y + dy, width * 2 + 1, 1, color);
   }
 }
 
-function tree(p, x, base, height, dark, light, snow = null) {
+export function tree(p, x, base, height, dark, light, snow = null) {
   const { rect, shape } = p;
   rect(x - 2, base - 15, 5, 15, dark);
   for (let layer = 4; layer >= 0; layer--) {
@@ -165,7 +165,7 @@ function lamp(p, x, y, warm) {
   rect(x - 2, y + 4, 4, 2, '#e89e61');
 }
 
-function giftBox(p, x, y, gift, size = 8) {
+export function giftBox(p, x, y, gift, size = 8) {
   const { rect } = p;
   rect(x - 1, y - size + 1, size + 2, size, '#211a2b');
   rect(x, y - size, size, size, gift.color);
@@ -782,7 +782,7 @@ function logCrates(p, cover) {
   }
 }
 
-function santa(p, player, time, sneak) {
+export function santa(p, player, time, sneak) {
   const { rect } = p;
   const x = Math.round(player.x);
   const y = Math.round(player.y);

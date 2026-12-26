@@ -69,7 +69,7 @@
           </li>
           <li>
             <span class="guide-icon"><svg aria-hidden="true"><use href="#i-star"/></svg></span>
-            <div><h3>Three stars per house</h3><p>Match every gift, avoid retries and beat the clock for a star each. You can still finish after time runs out.</p></div>
+            <div><h3>Three stars per house</h3><p>Match every gift, avoid retries and beat the clock for a star each. Fly the sleigh between houses to earn extra time.</p></div>
           </li>
         </ol>
       </section>
@@ -79,11 +79,15 @@
 
       <section class="game-frame" aria-label="Silent Night Shift game">
         <header class="game-hud">
-          <div class="house-heading">
+          <div class="house-heading" id="house-heading">
             <span id="house-count" class="count">01 <span>/ 05</span></span>
             <div><p class="bonus-clock" title="Optional time bonus"><span aria-hidden="true">★</span> <span id="bonus-time"></span></p><h2 id="house-name">Mistletoe Cottage</h2></div>
           </div>
-          <div class="hud-stats">
+          <div class="house-heading" id="flight-heading" hidden>
+            <span class="count"><svg aria-hidden="true"><use href="#i-star"/></svg></span>
+            <div><p class="bonus-clock">Sleigh flight to</p><h2 id="destination"></h2></div>
+          </div>
+          <div class="hud-stats" id="house-stats">
             <div class="stat" title="Stockings filled"><p class="micro">Stockings</p><div class="stat-value"><svg><use href="#i-gift"/></svg><span id="stockings">0 / 2</span></div></div>
             <div class="stat noise-stat"><p class="micro">Alert</p><div id="noise" class="noise" role="meter" aria-label="Household alert" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
             <div class="stat present-stat" id="present-stat" hidden>
@@ -92,12 +96,20 @@
             </div>
             <div class="stat score-stat"><p class="micro">Score</p><strong id="score" class="stat-value">0000</strong></div>
           </div>
+          <div class="hud-stats" id="flight-stats" hidden>
+            <div class="stat"><p class="micro">Sparks</p><strong class="stat-value" id="sparks"></strong></div>
+            <div id="spark-meter" aria-hidden="true"></div>
+            <div class="stat score-stat"><p class="micro">Extra time</p><strong class="stat-value" id="extra-time"></strong></div>
+          </div>
           <div class="hud-actions">
             <button class="icon-button pause-button" id="pause" type="button" aria-label="Pause game" aria-haspopup="dialog" aria-expanded="false" title="Pause (Esc)"><svg><use href="#i-pause"/></svg></button>
           </div>
         </header>
         <div class="playfield">
           <div id="game" tabindex="0" role="region" aria-label="Game board. Move with the arrow keys, jump with Space, hold Shift to sneak, and press E to interact."></div>
+          <button type="button" id="flight-pad" data-action="jump" tabindex="-1" aria-label="Hold to climb, release to dive" hidden>
+            <span id="flight-hint"><strong><span class="keyboard-hint">Hold Space</span><span class="touch-hint">Hold anywhere</span> to climb · Release to dive</strong>Guide the reindeer · 5 sparks = +1s</span>
+          </button>
           <div id="interaction-status" class="visually-hidden" role="status"></div>
           <div id="rotate-hint" class="rotate-hint" role="status" hidden><svg aria-hidden="true"><use href="#i-rotate"/></svg> Rotate to landscape</div>
           <div id="touch-controls" class="touch-controls" role="group" aria-label="Touch controls">
@@ -139,6 +151,7 @@
         </section>
         <section class="guide-panel controls-panel" aria-labelledby="controls-title">
           <h2 id="controls-title"><svg><use href="#i-controls"/></svg> Controls</h2>
+          <p class="flight-guide"><kbd>Space</kbd> Hold to climb · Release to dive <strong>5 sparks = +1s</strong></p>
           <dl class="controls">
             <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move</dd></div>
             <div><dt><kbd>Space</kbd></dt><dd>Jump</dd></div>

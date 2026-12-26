@@ -28,6 +28,9 @@ const touchControls = select('touch-controls');
 const movementPad = select('movement-pad');
 const touchSneak = select('touch-sneak');
 const touchSwap = select('touch-swap');
+const flightPad = select('flight-pad');
+const boardLabel = board.getAttribute('aria-label');
+const sparkMeter = select('spark-meter');
 const touchDevice = matchMedia('(pointer: coarse)');
 const touchLayout = matchMedia('(pointer: coarse), (max-width: 620px)');
 const portrait = matchMedia('(orientation: portrait)');
@@ -125,7 +128,7 @@ window.addEventListener('keydown', (event) => {
     }
     return;
   }
-  if (event.target instanceof HTMLButtonElement) return;
+  if (event.target instanceof HTMLButtonElement && event.target !== flightPad) return;
   const action = keyActions.get(event.code);
   if (!action) return;
   event.preventDefault();
@@ -176,8 +179,8 @@ function syncGameView() {
   const mobile = touchLayout.matches;
   const visibleWidth = mobile ? Math.round(board.clientWidth * HEIGHT / board.clientHeight) : WIDTH;
   const canFollow = visibleWidth < WIDTH;
-  overviewButton.hidden = !canFollow;
-  gameScene.resizeView(canFollow && !overview ? visibleWidth : WIDTH);
+  overviewButton.hidden = !canFollow || !!gameScene.flight;
+  gameScene.resizeView(canFollow && (!overview || gameScene.flight) ? visibleWidth : WIDTH);
 }
 
 function isFullscreen() {
@@ -248,6 +251,8 @@ const soundProfiles = {
   bark: [205, 99, .19, .086, 'square'],
   sniff: [230, 340, .14, .045, 'triangle'],
   whistle: [980, 675, .38, .052, 'sine'],
+  spark: [750, 1340, .12, .044, 'sine'],
+  bonus: [920, 1960, .31, .055, 'sine'],
 };
 const sound = {
   play(name) {
@@ -325,11 +330,11 @@ const ui = {
   connect(scene) {
     gameScene = scene;
     restartButton.hidden = false;
-    if (this.isTouch()) board.setAttribute('aria-label', 'Game board. Use the on-screen controls to move, sneak, jump, and interact.');
     viewObserver.observe(board);
     syncFullscreen();
   },
   house(index, house, effect) {
+    this.setFlightView(false);
     setTouchSneak(false);
     select('house-count').replaceChildren(String(index + 1).padStart(2, '0') + ' ', label('/ ' + String(houses.length).padStart(2, '0')));
     setText(select('house-name'), house.name);
@@ -341,6 +346,32 @@ const ui = {
       else stop.removeAttribute('aria-current');
     });
     touchSwap.hidden = !effect.mixup;
+  },
+  setFlightView(flying) {
+    gameScreen.classList.toggle('flying', flying);
+    flightPad.hidden = select('flight-heading').hidden = select('flight-stats').hidden = !flying;
+    touchControls.hidden = select('house-heading').hidden = select('house-stats').hidden = flying;
+    const control = this.isTouch() ? 'anywhere' : 'Space';
+    board.setAttribute('aria-label', flying ? `Hold ${control} to climb. Release to dive. Catch five sparks for an extra second.` :
+      this.isTouch() ? 'Game board. Use the on-screen controls to move, sneak, jump, and interact.' : boardLabel);
+    syncGameView();
+  },
+  flight(destination) {
+    for (const stop of routeStops) stop.removeAttribute('aria-current');
+    this.setFlightView(true);
+    board.style.setProperty('--haze', '0px');
+    setText(select('destination'), destination.name);
+    sparkMeter.replaceChildren(...gameScene.flight.sparks.map(() => icon('star')));
+    this.flightStatus(gameScene.flight);
+  },
+  flightStatus({ time, count, bonus, sparks }) {
+    select('flight-hint').hidden = time > 0;
+    setText(select('sparks'), `${count} / ${sparks.length}`);
+    setText(select('extra-time'), `+${bonus}s`);
+    setText(interactionStatus, `${count} sparks, ${bonus} extra seconds.`);
+    for (const [index, star] of [...sparkMeter.children].entries()) {
+      star.classList.toggle('caught', index < count);
+    }
   },
   resetRoute() {
     for (const [index, stop] of routeStops.entries()) {
@@ -406,7 +437,7 @@ const ui = {
       return '';
     }
   },
-  dialog({ kicker, title, copy, awards = [], action, next }) {
+  dialog({ kicker, title, copy, awards = [], action, next, fly }) {
     input.clear();
     rotateHint.hidden = true;
     setText(select('overlay-kicker'), kicker);
@@ -427,9 +458,18 @@ const ui = {
     button.textContent = action;
     button.addEventListener('click', next, { once: true });
     select('overlay-options').replaceChildren(button);
+    if (fly) {
+      const flightButton = document.createElement('button');
+      flightButton.type = 'button';
+      flightButton.className = 'toolbar-button fly-button';
+      flightButton.append(icon('star'), 'Fly for extra time');
+      flightButton.addEventListener('click', fly, { once: true });
+      select('overlay-options').append(flightButton);
+    }
     overlay.hidden = false;
     board.inert = true;
     touchControls.inert = true;
+    flightPad.inert = true;
     setPause(gameScene.mode === 'paused');
     button.focus({ preventScroll: true });
   },
@@ -438,6 +478,7 @@ const ui = {
     overlay.hidden = true;
     board.inert = false;
     touchControls.inert = false;
+    flightPad.inert = false;
     setPause(false);
     if (wasOpen) board.focus({ preventScroll: true });
   },

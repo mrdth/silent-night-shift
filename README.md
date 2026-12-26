@@ -30,6 +30,12 @@ Toy trains pause at each end of their tracks. Touch one and its whistle wakes th
 
 Milk and cookies quiet Santa’s boots. Sherry makes Santa sway and slide. Beer blurs the room and mixes up parcels. Whisky combines heavier movement and visual effects with parcel mix-ups. A treat affects the following house. In houses 3–5, the HUD shows the carried present as Santa approaches a stocking. When parcels get mixed up, compare Carrying and Needs, then use Q or Swap before delivering.
 
+## Sleigh flights
+
+After each of the first four houses, choose **Fly for extra time** or skip directly to **Next house**. Hold Space or press and hold the playfield to climb. Release to dive. Guide the reindeer through the trail of 15 golden sparks.
+
+Every five sparks add one second to the next house’s time target, up to three extra seconds. You keep that time on retries. Sparks don’t count toward the 15 route stars or add points directly.
+
 ## Scoring
 
 Each house offers three stars. Match every gift, clear the house on the first try, and reach the treat before the bonus clock expires. The clock starts on your first move or jump, stops while paused, and resets on a retry. You can still finish after it runs out.
