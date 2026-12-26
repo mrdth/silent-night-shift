@@ -102,6 +102,20 @@
       "metrics": {
         "linesOfCode": 2826
       }
+    },
+    {
+      "number": 7,
+      "title": "Gift tosses over hazards",
+      "summary": "Stand still and hold E or Use to aim at a stocking. Release in the green to toss a gift over a toy train or up to a loft, then move while it flies. A miss makes noise, but you can try again or walk up and deliver by hand.",
+      "commit": "91ffb4c6093835c581f7debfb91b19759c6cf6a6",
+      "date": "2026-12-26",
+      "screenshot": {
+        "path": "screenshots/round-7.webp",
+        "alt": "At the Snowdrift Inn, Santa aims a gift over the toy train. The dotted arc leads to a stocking and the power marker is in the green band."
+      },
+      "metrics": {
+        "linesOfCode": 3010
+      }
     }
   ]
 }
