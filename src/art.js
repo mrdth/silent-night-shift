@@ -2,10 +2,9 @@ import { catMarker, drawCat } from './cat-art.js';
 import { glow, lightHouse, trimHouse } from './lights.js';
 import { ghostPose } from './race.js';
 import { gifts, GROUND, HEIGHT, WIDTH } from './route.js';
+import { drawSanta } from './santa-art.js';
 import { arcPoint } from './toss.js';
-
-const blankets = ['#a34b56', '#3c816e', '#636eae'];
-const bedTrim = ['#d57b76', '#8db59b', '#a2a5d2'];
+import { drawSleeper, toy } from './wishes.js';
 
 export function painter(ctx) {
   function rect(x, y, w, h, color) {
@@ -266,32 +265,6 @@ function shelf(p, platform, bottom, random) {
   for (let i = 0; i < w / 5; i++) {
     rect(x + random() * (w - 5), y + 5, 3, 1, '#a26e5d');
   }
-}
-
-function sleeper(p, bed, house) {
-  const { x, y, direction, gift } = bed;
-  const { rect } = p;
-  const left = direction === 1 ? x + 3 : x - 54;
-  const pillow = direction === 1 ? left + 32 : left + 5;
-  const cover = direction === 1 ? left + 2 : left + 18;
-  rect(left - 5, y - 2, 60, 3, '#d0926d');
-  rect(left, y - 13, 50, 10, '#765054');
-  rect(left + 1, y - 14, 48, 4, '#dfb09b');
-  rect(left + 2, y - 5, 4, 5, '#65434b');
-  rect(left + 44, y - 6, 5, 6, '#65434b');
-  rect(direction === 1 ? left + 48 : left - 1, y - 23, 4, 21, '#9a665d');
-  rect(pillow - 3, y - 16, 19, 5, '#f0d4b5');
-  rect(pillow + 1, y - 20, 11, 6, '#bb826d');
-  rect(pillow + 1, y - 21, 10, 3, '#51374a');
-  rect(pillow + 3, y - 17, 8, 4, '#edb484');
-  rect(pillow + (direction === 1 ? 4 : 8), y - 17, 2, 1, '#68424a');
-  rect(cover, y - 15, 31, 9, blankets[gift]);
-  rect(cover, y - 15, 31, 2, bedTrim[gift]);
-  for (let i = 3; i < 31; i += 6) {
-    rect(cover + i, y - 10, 2, 2, bedTrim[gift]);
-    rect(cover + i + 2, y - 8, 2, 1, bedTrim[gift]);
-  }
-  rect(x + direction * 5 - 2, y - 19, 3, 15, house.warm);
 }
 
 const fixtures = {
@@ -751,7 +724,6 @@ function interior(p, house, scenery, random) {
     rect(x + 3, GROUND + 7, 5, 1, '#9b675f');
   }
   if (house.ice) frost(p, house.ice);
-  for (const bed of house.beds) sleeper(p, bed, house);
 }
 
 function lantern(p) {
@@ -786,13 +758,14 @@ function northernLights({ roof, moon, chimney, ridge }, seed) {
   return canvas;
 }
 
-export function drawHouse(ctx, house) {
+export function drawHouse(ctx, house, preview = false) {
   const p = painter(ctx);
   const random = randomSource(house.seed);
   const scenery = fixtures[house.theme];
   winter(p, random, scenery);
   interior(p, house, scenery, random);
   lantern(p);
+  if (preview) for (const bed of house.beds) drawSleeper(p, bed, house);
   glow(p, 61, 203, 32, '#ffac40', .46);
   return { ...trimHouse(p, house, scenery), sky: northernLights(scenery, house.seed) };
 }
@@ -807,17 +780,6 @@ function stocking(p, bed, time, active) {
   rect(x - 1, y - 17, 7, 2, trim);
   if (delivered) {
     giftBox(p, x - 1, y - 17, gifts[bed.parcel], 6);
-    if (bed.parcel !== gift) return;
-    const age = (time - bed.deliveredAt) / 560;
-    if (age >= 0 && age < 1) {
-      for (let i = -2; i <= 2; i++) {
-        const dx = x + i * (4 + 8 * age);
-        const dy = y - 21 - (27 - i * i * 3) * age;
-        const size = age < .65 ? 1 : 0;
-        rect(dx - size, dy, 1 + 2 * size, 1, '#fff7c7');
-        rect(dx, dy - size, 1, 1 + 2 * size, '#ffdc81');
-      }
-    }
     return;
   }
 
@@ -1025,56 +987,6 @@ function logCrates(p, cover) {
   }
 }
 
-export function santa(p, player, time, sneak, aiming = false) {
-  const { rect } = p;
-  const x = Math.round(player.x);
-  const y = Math.round(player.y);
-  const step = player.grounded && Math.abs(player.vx) > 8 ? Math.floor(time / 95) % 4 : 0;
-  const bob = step % 2;
-  const crouch = sneak ? 3 : 0;
-  p.ctx.save();
-  p.ctx.translate(x, y);
-  p.ctx.scale(player.facing, 1);
-  rect(-9, -1, 16, 2, '#191f3370');
-  rect(-10, -15 + crouch, 8, 12 - crouch, '#50314b');
-  rect(-12, -13 + crouch, 8, 8 - crouch, '#80505f');
-  rect(-12, -12 + crouch, 3, 5 - crouch, '#b58072');
-  rect(-6, -17 + bob + crouch, 13, 14 - crouch, '#ab3b52');
-  rect(-5, -16 + bob + crouch, 10, 9 - crouch, '#d75861');
-  if (aiming) {
-    rect(4, -14 + crouch, 7, 4, '#f17e71');
-    rect(9, -15, 3, 5 + crouch, '#fff0d9');
-    rect(12, -16, 3, 4, '#b64153');
-  } else {
-    rect(4, -15 + crouch, 4, 6 - crouch, '#f17e71');
-    rect(7, -11, 2, 3, '#ead0ba');
-  }
-  rect(-6, -8, 13, 3, '#3e2839');
-  rect(1, -8, 3, 2, '#f2c373');
-  rect(-5, -5, 11, 2, '#f0dac1');
-  rect(-5 + (step === 1 ? 3 : 0), -3, 5, 3, '#292337');
-  rect(2 - (step === 3 ? 4 : 0), -3, 5, 3, '#3b293b');
-  rect(-5, -22 + bob + crouch, 11, 8, '#f2dfc8');
-  rect(-1, -22 + bob + crouch, 8, 5, '#eeb38d');
-  rect(5, -21 + bob + crouch, 1, 2, '#53364a');
-  rect(1, -19 + bob + crouch, 7, 3, '#fff0d7');
-  rect(-5, -25 + bob + crouch, 11, 3, '#fff1db');
-  rect(-5, -28 + bob + crouch, 10, 3, '#c64a57');
-  rect(-6, -30 + bob + crouch, 8, 2, '#e46668');
-  rect(-9, -28 + bob + crouch, 4, 3, '#c14957');
-  rect(-10, -27 + bob + crouch, 3, 3, '#fff0d9');
-  p.ctx.restore();
-}
-
-// Reuse Santa's walk cycle, but give the rival an ice-blue silhouette.
-const frostColors = {
-  '#ab3b52': '#288ac6', '#d75861': '#4ed7fc', '#f17e71': '#9ceaff',
-  '#c64a57': '#51cdff', '#e46668': '#b3f9ff', '#c14957': '#339ccd',
-  '#50314b': '#247aab', '#80505f': '#429cce', '#b58072': '#a8f8ff',
-  '#eeb38d': '#97d8ff', '#3e2839': '#245074', '#53364a': '#153555',
-  '#292337': '#275787', '#3b293b': '#3085bf',
-};
-
 function drawGhost(p, { race, runTime, player }, reducedMotion) {
   const ticks = runTime * 100;
   if (!ticks || ticks > race.target + 45) return;
@@ -1092,11 +1004,10 @@ function drawGhost(p, { race, runTime, player }, reducedMotion) {
       if (i % 3 === 0) rect(x + 1, y - 1, 1, 3, '#b5fbff');
     }
   }
-  const blue = (x, y, w, h, color) => rect(x, y, w, h, frostColors[color] ?? '#e1ffff');
-  santa({ ctx, rect: blue }, rival, runTime * 1000, rival.sneak);
-  rect(rival.x - 3, rival.y - 36, 7, 1, '#85efff');
-  rect(rival.x - 2, rival.y - 35, 5, 1, '#85efff');
-  rect(rival.x - 1, rival.y - 34, 3, 1, '#85efff');
+  drawSanta(p, rival, reducedMotion ? 0 : runTime * 1000, { sneak: rival.sneak, rival: true });
+  rect(rival.x - 3, rival.y - 41, 7, 1, '#85efff');
+  rect(rival.x - 2, rival.y - 40, 5, 1, '#85efff');
+  rect(rival.x - 1, rival.y - 39, 3, 1, '#85efff');
   ctx.restore();
 }
 
@@ -1115,21 +1026,52 @@ function snow(p, time, roof) {
   }
 }
 
-function caption(p, x, y, message, detail = '') {
+function caption(p, x, y, message, detail = '', { bed, showGift, compare, camera } = {}) {
   const { ctx, rect } = p;
   ctx.font = 'bold 7px monospace';
-  const width = Math.ceil(Math.max(ctx.measureText(message).width, ctx.measureText(detail).width)) + 10;
-  const height = detail ? 21 : 12;
-  x = Math.min(WIDTH - width / 2 - 2, Math.max(width / 2 + 2, x));
-  rect(x - width / 2, y - 10, width, height, '#282133');
-  rect(x - width / 2, y - 10 + height, width, 1, '#d39578');
+  const badge = compare ? 44 : showGift ? 19 : 0;
+  const width = Math.ceil(Math.max(ctx.measureText(message).width, ctx.measureText(detail).width)) + 10 + badge;
+  const height = detail ? 21 : showGift ? 19 : 12;
+  // Keep the end of the caption on the stocking side of the dream bubble.
+  if (bed && !compare) x -= bed.direction * Math.max(0, width / 2 - 21);
+  const left = camera?.scrollX ?? 0;
+  const right = left + (camera?.width ?? WIDTH);
+  x = Math.round(Math.min(right - width / 2 - 2, Math.max(left + width / 2 + 2, x)));
+  const top = Math.round(y - (showGift ? 16 : 10));
+  const start = Math.round(x - width / 2);
+  rect(start, top, width, height, '#282133');
+  rect(start, top + height, width, 1, '#d39578');
+  if (showGift) {
+    rect(start + 1, top + 1, 18, 17, bed.parcel === bed.gift ? '#a3ecc8' : '#ff9e84');
+    toy(p, start + 10, top + 10, bed.parcel);
+    if (compare) {
+      rect(start + 26, top + 1, 18, 17, '#fff8df');
+      toy(p, start + 35, top + 10, bed.gift);
+      for (let i = 0; i < 3; i++) rect(start + 21 + i, top + 7 + i, 1, 5 - 2 * i, '#ffdf9c');
+    }
+  }
   ctx.fillStyle = '#fff2d6';
   ctx.textAlign = 'center';
-  ctx.fillText(message, Math.round(x), y - 2);
+  ctx.fillText(message, x + Math.ceil(badge / 2), top + (showGift ? 12 : 8));
   if (detail) {
     ctx.fillStyle = '#e0b976';
-    ctx.fillText(detail, Math.round(x), y + 7);
+    ctx.fillText(detail, x, top + 17);
   }
+}
+
+function giftPrompt(p, state, camera, touch, mixup) {
+  const { target, ranged, lifts } = state;
+  const bed = target || ranged;
+  const use = touch ? 'USE' : 'E';
+  const action = ranged ? 'HOLD ' + use + ' TO TOSS' : use + '  DELIVER';
+  const swap = mixup && bed.gift !== bed.parcel;
+  // A portrait camera can put the pillow behind a thumb pad or offscreen.
+  const narrow = touch && camera.width < 340;
+  const abovePads = narrow && lifts.length && bed.y === GROUND;
+  const y = abovePads ? 119 : touch && bed.y < 105 ? bed.y + 30 : bed.y - 51;
+  const x = abovePads ? betweenControls(bed.x, camera, touch) : bed.x;
+  caption(p, x, y, swap ? (touch ? 'SWAP GIFT' : 'Q  SWAP GIFT') : action,
+    '', { bed, camera, showGift: mixup, compare: narrow && swap });
 }
 
 function tossMeter(p, aim, x, y) {
@@ -1221,6 +1163,7 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera)
   snow(p, ambientTime, fixtures[house.theme].roof);
   hearthFire(p, house, ambientTime);
   lightHouse(p, state.lights, beds, ambientTime, reducedMotion, ready && house.table);
+  for (const bed of beds) drawSleeper(p, bed, house, state.noise, time, reducedMotion);
   for (const lift of state.lifts) drawLift(p, lift);
   if (state.race) drawGhost(p, state, reducedMotion);
   // Keep hazards in front of a following cat, especially on the train tracks.
@@ -1239,20 +1182,10 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera)
   refreshments(p, house);
   for (const bed of beds) {
     stocking(p, bed, ambientTime, target === bed);
-    p.ctx.font = 'bold 7px monospace';
-    p.ctx.textAlign = 'left';
-    p.ctx.fillStyle = '#b4a6bb';
-    const headX = bed.x + bed.direction * 44;
-    const rise = Math.round(2 * Math.sin(ambientTime / 460 + bed.x));
-    if (state.noise > 50) {
-      p.ctx.fillStyle = state.noise > 75 ? '#ff947b' : '#ffda92';
-      p.ctx.fillText(state.noise > 75 ? '!!' : '?', headX, bed.y - 30);
-    } else {
-      p.ctx.fillText('z', headX, bed.y - 26 + rise);
-      p.ctx.fillText('z', headX + 6, bed.y - 32 + rise);
-    }
   }
-  santa(p, player, time, sneak, !!state.aim);
+  const reaching = !reducedMotion && beds.find(bed =>
+    bed.delivered && time - bed.deliveredAt < 220 && player.y === bed.y && Math.abs(bed.x - player.x) < 24);
+  drawSanta(p, player, ambientTime, { sneak, aiming: !!state.aim, reaching });
   if (waiting) drawCat(p, cat, ambientTime);
   if (!state.aim && !state.toss) {
     const age = waiting ? 0 : time / 1000 - cat.joinedAt;
@@ -1263,25 +1196,20 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup, camera)
   if (state.aim || state.toss) {
     tossArt(p, state, ambientTime, touch, camera);
   } else if (notice?.wrong) {
-    caption(p, notice.x, notice.y, touch ? 'SWAP FIRST!' : 'Q  SWAP FIRST!');
+    caption(p, notice.x, notice.y, touch ? 'SWAP FIRST!' : 'Q  SWAP FIRST!', '', { bed: notice.bed, camera });
   } else if (target === 'treat') {
     caption(p, house.table.x, house.table.y - 46, prompt + '  TAKE TREAT');
-  } else if (target && mixup) {
-    caption(p, target.x, target.y - 49, touch ? 'SWAP / USE' : 'Q  SWAP / E  DELIVER');
-  } else if (target) {
-    caption(p, target.x, target.y - 49, prompt + '  DELIVER');
+  } else if (target || (state.ranged && !notice)) {
+    giftPrompt(p, state, camera, touch, mixup);
   } else if (notice) {
     const x = touch && notice.friend ? betweenControls(notice.x, camera, touch) : notice.x;
     const y = state.race && Math.abs(x - player.x) < 55 ? Math.min(notice.y, player.y - 49) : notice.y;
-    caption(p, x, Math.max(46, y), notice.text, notice.detail);
-  } else if (state.ranged) {
-    caption(p, state.ranged.x, state.ranged.y - 49, 'HOLD ' + prompt + ' TO TOSS',
-      mixup && state.ranged.gift !== state.ranged.parcel ? (touch ? 'SWAP GIFT' : 'Q  SWAP GIFT') : '');
+    caption(p, x, Math.max(touch ? 52 : 16, y - (notice.detail ? 6 : 0)), notice.text, notice.detail, { bed: notice.bed, camera });
   }
 }
 
 export function drawTitle(ctx, house) {
-  const lights = drawHouse(ctx, house);
+  const lights = drawHouse(ctx, house, true);
   const p = painter(ctx);
   snow(p, 0, fixtures[house.theme].roof);
   hearthFire(p, house, 0);
@@ -1292,5 +1220,5 @@ export function drawTitle(ctx, house) {
   for (const bed of house.beds) stocking(p, bed, 0, false);
   const loftBed = house.beds.at(-1);
   drawCat(p, { ...house.cat, x: loftBed.x + 64, y: loftBed.y, grounded: true, facing: -1 }, 0);
-  santa(p, { x: loftBed.x - 29, y: loftBed.y, facing: 1 }, 0, true);
+  drawSanta(p, { x: loftBed.x - 29, y: loftBed.y, facing: 1 }, 0, { sneak: true });
 }

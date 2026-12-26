@@ -1,4 +1,5 @@
-import { aurora, giftBox, painter, pixelCircle, randomSource, santa, tree } from './art.js';
+import { aurora, giftBox, painter, pixelCircle, randomSource, tree } from './art.js';
+import { drawSanta } from './santa-art.js';
 import { gifts, HEIGHT, WIDTH } from './route.js';
 
 function glint({ rect }, x, y, r, color) {
@@ -164,7 +165,7 @@ function sleigh(p, time) {
   pixelCircle(p, -79, 0, 12, '#8b3448');
   giftBox(p, -88, -6, gifts[1], 11);
   giftBox(p, -78, -7, gifts[2], 9);
-  santa(p, { x: -60, y: 7, facing: 1 }, 0, false);
+  drawSanta(p, { x: -60, y: 7, facing: 1 }, time * 1000);
   for (const x of [-79, -51]) rect(x, 11, 3, 7, '#dd9138');
   rect(-92, 17, 55, 2, '#ffcb53');
   rect(-40, 15, 5, 2, '#ffdf74');

@@ -345,7 +345,7 @@ function showRaces() {
     preview.width = WIDTH;
     preview.height = HEIGHT;
     preview.setAttribute('aria-hidden', 'true');
-    drawHouse(preview.getContext('2d'), house);
+    drawHouse(preview.getContext('2d'), house, true);
     const name = document.createElement('strong');
     name.textContent = house.name;
     if (personal) {

@@ -319,7 +319,7 @@ export class NightShift extends Phaser.Scene {
     const state = this.state;
     const correct = target.gift === target.parcel;
     if (state.race && !correct) {
-      state.notice = { wrong: true, x: target.x, y: target.y - 49, until: this.elapsed + 1 };
+      state.notice = { wrong: true, bed: target, x: target.x, y: target.y - 49, until: this.elapsed + 1 };
       this.sound.play('thud');
       return;
     }
@@ -337,6 +337,7 @@ export class NightShift extends Phaser.Scene {
     }
     state.notice = {
       text,
+      bed: target,
       detail: state.ready ? state.house.table.hint : '',
       x: target.x,
       y: target.y - 49,

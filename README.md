@@ -19,6 +19,8 @@ Run `npm start` and open [http://127.0.0.1:4173](http://127.0.0.1:4173). Phaser 
 
 On a touchscreen, Play starts fullscreen where the browser supports it. Rotate to landscape for the widest view. Hold either arrow on the left to move, tap Sneak to toggle it, and use the right-side buttons with your other thumb. Open Menu to pause, change fullscreen or sound, restart the route, or switch to the whole-house view when the camera is following Santa.
 
+Look above each pillow to see the sleeper’s wish. If Santa mixes up the parcels, the action prompt shows what he’s carrying. Swap until the pictures match. A correct delivery turns the wish into a heart and the toy drops onto the quilt. A wrong gift gets a red cross. In ghost races you’ll need to swap and try again.
+
 Each stocking you fill lights up a section of the garland and a little more of the Christmas tree. When the last gift lands, follow the golden star to the treat table. Sneak near sleepers to quiet footsteps and soften landings. Watch for question marks over the beds as Alert rises. If Santa gets caught, retry that house.
 
 - **Mistletoe Cottage.** Sneak up the creaky stairs to the loft.
