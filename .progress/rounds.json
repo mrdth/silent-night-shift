@@ -158,6 +158,20 @@
       "metrics": {
         "linesOfCode": 4102
       }
+    },
+    {
+      "number": 11,
+      "title": "Light up the sleeping houses",
+      "summary": "Every stocking lights a stretch of garland, adds lights to the Christmas tree and brightens the northern sky. Each of the eight houses has its own colors. When the last gift lands, a golden star flies to the treat table.",
+      "commit": "99be2c9704d68e3794781972bea94bea44f89cce",
+      "date": "2026-12-26",
+      "screenshot": {
+        "path": "screenshots/round-11.webp",
+        "alt": "Santa and Pip follow a golden star off the loft toward milk and cookies. Red, gold and green lights glow along Mistletoe Cottage’s roof under the northern lights."
+      },
+      "metrics": {
+        "linesOfCode": 4317
+      }
     }
   ]
 }
