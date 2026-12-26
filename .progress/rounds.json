@@ -116,6 +116,20 @@
       "metrics": {
         "linesOfCode": 3010
       }
+    },
+    {
+      "number": 8,
+      "title": "Five cats to befriend",
+      "summary": "Sneak beside a cat for half a second and it follows Santa, halving the noise of footsteps, creaky stairs and landings. Finish the house to add that cat to the route photo. Gift tosses also need more precise timing after sherry, beer or whisky.",
+      "commit": "41856c296431d8861d1bd3315ace44e5d14f04f7",
+      "date": "2026-12-26",
+      "screenshot": {
+        "path": "screenshots/round-8.webp",
+        "alt": "Hearts rise over Mittens on the beam above Holly House’s sleeping dog. Santa has befriended two of the five cats shown below the playfield."
+      },
+      "metrics": {
+        "linesOfCode": 3288
+      }
     }
   ]
 }
