@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "title": "Silent Night Shift",
+  "description": "Development history for a Christmas Eve stealth platformer.",
+  "homepage": "https://mrdth.github.io/silent-night-shift/",
+  "lineCountMethod": "Nonblank lines in tracked HTML, CSS, JavaScript and server source. Excludes the bundled Phaser library.",
+  "rounds": [
+    {
+      "number": 0,
+      "title": "Initial game",
+      "summary": "Santa’s first playable route spans five houses. Sneak past sleeping residents, fill their stockings, and collect a treat at each stop. Milk quiets Santa’s boots, while stronger drinks can affect movement, visibility, and gift selection in the next house.",
+      "commit": "a22100ebb4b3e09b6c7bb90534dba046ef72de26",
+      "date": "2026-12-25",
+      "screenshot": {
+        "path": "screenshots/round-0.webp",
+        "alt": "Mistletoe Cottage in the original desktop game, with Santa on the ground floor and stockings on two levels."
+      },
+      "metrics": {
+        "linesOfCode": 1324
+      }
+    },
+    {
+      "number": 1,
+      "title": "Level variety",
+      "summary": "Each house gets a different route and hazard, from creaky stairs and Holly House’s dog to hanging bells, a sweeping light, and icy ledges. The first house’s loft exit and treat table are adjusted so walking off the right side reliably reaches the treats.",
+      "commit": "10c8fba7335de84addf2686942457316706e475f",
+      "date": "2026-12-25",
+      "screenshot": {
+        "path": "screenshots/round-1.webp",
+        "alt": "Holly House with the sleeping dog downstairs and an elevated beam that Santa can use to bypass it."
+      },
+      "metrics": {
+        "linesOfCode": 1573
+      }
+    },
+    {
+      "number": 2,
+      "title": "Title screen",
+      "summary": "The game gains an illustrated title screen, a Play button, and a quick guide for new players. Relative asset paths and GitHub Pages publishing make the game playable from a shareable link.",
+      "commit": "b992dc3bf335bec859dcb2dfe7db8fba6aa3f37e",
+      "date": "2026-12-25",
+      "screenshot": {
+        "path": "screenshots/round-2.webp",
+        "alt": "The first title screen with pixel artwork, a Play button, and the keyboard quick guide."
+      },
+      "metrics": {
+        "linesOfCode": 1680
+      }
+    },
+    {
+      "number": 3,
+      "title": "Mobile version",
+      "summary": "Touch controls move onto both edges of the playfield and a following camera keeps Santa visible on narrow screens. Landscape uses the full viewport, with pause and fullscreen in the menu. A portrait rotation hint replaces guesswork, and the top HUD restores carried gift and stocking details without a status footer.",
+      "commit": "6663c573d11464649441f585d5cd65fc14fcfed0",
+      "date": "2026-12-25",
+      "screenshot": {
+        "path": "screenshots/round-3.webp",
+        "alt": "Landscape mobile gameplay at Lantern Lodge, showing touch controls and the Carrying and Needs readouts in the top HUD."
+      },
+      "metrics": {
+        "linesOfCode": 1972
+      }
+    },
+    {
+      "number": 4,
+      "title": "First gameplay improvements",
+      "summary": "Dogs now stop to listen, toy trains patrol later houses, and running near sleepers raises alert faster. Jump timing is more forgiving. Each house awards stars for correct gifts, clearing it on the first try, and beating an optional timer. The game saves a personal best in the browser.",
+      "commit": "d8ccb77e52f99b13f619bc7b2081561a89481acb",
+      "date": "2026-12-25",
+      "screenshot": {
+        "path": "screenshots/round-4.webp",
+        "alt": "Santa in The Last Light with a toy train on the ground floor, a dog near the icy ledges, and a bonus clock in the top HUD."
+      },
+      "metrics": {
+        "linesOfCode": 2121
+      }
+    }
+  ]
+}
