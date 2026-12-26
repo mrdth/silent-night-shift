@@ -1,6 +1,5 @@
 import { gifts, GROUND, HEIGHT, WIDTH } from './route.js';
 
-const pine = ['#141d32', '#212f47', '#2c425b', '#506980'];
 const blankets = ['#a34b56', '#3c816e', '#636eae'];
 const bedTrim = ['#d57b76', '#8db59b', '#a2a5d2'];
 
@@ -55,46 +54,65 @@ function tree(p, x, base, height, dark, light, snow = null) {
   }
 }
 
-function winter(p, random) {
+function winter(p, random, scenery) {
   const { rect, shape } = p;
-  const sky = ['#171d36', '#1b2744', '#233452', '#2d405a', '#384b65'];
-  for (let i = 0; i < sky.length; i++) rect(0, i * 46, WIDTH, 50, sky[i]);
-  for (let i = 0; i < 155; i++) {
+  const { sky, ridge, forest, moon, village } = scenery;
+  const dusk = p.ctx.createLinearGradient(0, 0, 0, GROUND);
+  dusk.addColorStop(0, sky[0]);
+  dusk.addColorStop(1, sky[1]);
+  rect(0, 0, WIDTH, HEIGHT, dusk);
+  for (let i = 0; i < 162; i++) {
     const x = random() * WIDTH;
-    const y = random() * 185;
-    rect(x, y, 1, 1, random() > .75 ? '#8e9fb6' : '#485873');
+    const y = random() * 154;
+    rect(x, y, 1, 1, random() > .82 ? '#d2d5e0' : '#b0c0db68');
   }
-  pixelCircle(p, 59, 51, 24, '#26334c');
-  pixelCircle(p, 59, 51, 20, '#38445a');
-  pixelCircle(p, 59, 51, 15, '#e8d8b4');
-  pixelCircle(p, 63, 49, 13, '#f9ecc8');
-  rect(51, 46, 4, 2, '#d2c0a6');
-  rect(57, 57, 3, 2, '#d2c0a6');
-  rect(65, 42, 3, 1, '#e3ceab');
-  shape([[0, 163], [32, 129], [62, 144], [95, 131], [164, 192],
-    [267, 170], [576, 156], [576, 228], [0, 228]], '#344862');
-  shape([[0, 180], [49, 158], [96, 170], [232, 160], [310, 208],
-    [576, 187], [576, 228], [0, 228]], '#283d57');
-  for (let i = 0; i < 24; i++) {
-    tree(p, i * 27 - 9, 219, 35 + random() * 58, pine[1], pine[2]);
+  const [mx, my, radius] = moon;
+  for (let glow = 18; glow > 0; glow -= 4) {
+    pixelCircle(p, mx, my, radius + glow, '#eac9ab09');
   }
-  tree(p, 12, 222, 101, pine[0], '#273b53', '#536e83');
-  tree(p, 87, 225, 70, '#22364e', '#314c66', '#607891');
-  tree(p, 572, 223, 108, '#182941', '#344a66', '#55738a');
+  pixelCircle(p, mx, my, radius, '#ead7bf');
+  pixelCircle(p, mx + 2, my - 1, radius - 3, '#fff0cf');
+  rect(mx - 6, my - 3, 4, 2, '#d8c2ab');
+  rect(mx + 2, my + 5, 3, 2, '#ddc9b0');
+  shape([...ridge, [WIDTH, 222], [0, 222]], forest[0]);
+  for (let i = 1; i < ridge.length - 1; i += 2) {
+    const [x, y] = ridge[i];
+    shape([ridge[i - 1], [x, y], ridge[i + 1], [x + 7, y + 14],
+      [x, y + 9], [x - 8, y + 14]], '#ced9e22d');
+  }
+  shape([[0, 182], [47, 170], [89, 178], [140, 164], [450, 183], [WIDTH, 172],
+    [WIDTH, 228], [0, 228]], forest[1]);
+  for (let x = -4; x < WIDTH; x += 13) {
+    tree(p, x + random() * 7, 197 + random() * 10, 15 + random() * 27, forest[1], forest[0]);
+  }
+  for (const [x, y, size] of village) {
+    shape([[x - 2, y], [x + size / 2, y - size * .7], [x + size + 2, y]], '#c3c4d0');
+    rect(x, y, size, size * .65, '#393645');
+    rect(x + Math.floor(size / 2) - 2, y + 2, 3, 3, '#eab77d');
+    rect(x + size - 3, y - 6, 2, 5, '#57505f');
+  }
+  for (const [x, height] of [[7, 82], [28, 56], [92, 49], [569, 88]]) {
+    tree(p, x, 222, height, forest[2], forest[1], '#819bad');
+  }
   shape([[0, 214], [25, 215], [36, 211], [66, 212], [91, 216],
     [126, 216], [164, 221], [576, 217], [576, 236], [0, 236]], '#849bb4');
   shape([[0, 215], [37, 213], [65, 213], [86, 216], [107, 216],
     [126, 220], [16, 223], [0, 222]], '#bdc9d1');
   rect(0, 230, WIDTH, 6, '#5b7290');
+  for (let x = 20; x < 110; x += 12) {
+    rect(x, 220 + x % 7, 5, 1, '#596c9580');
+    rect(x + 1, 221 + x % 7, 4, 1, '#e0e4df');
+  }
   for (let i = 0; i < 64; i++) {
     rect(random() * WIDTH, 218 + random() * 17, 1 + Math.floor(random() * 4), 1, '#8298af');
   }
 }
 
-function windowScene(p, x, y, w, h, curtains = true) {
+function windowScene(p, x, y, w, h, style = 'curtains') {
   const { rect } = p;
   rect(x - 4, y - 4, w + 8, h + 8, '#251e32');
-  rect(x - 2, y - 2, w + 4, h + 4, '#9b695d');
+  const frame = style === 'frost' ? '#8c9da9' : '#ac7b67';
+  rect(x - 2, y - 2, w + 4, h + 4, frame);
   rect(x, y, w, h, '#334c6c');
   rect(x, y + h - 8, w, 8, '#566d88');
   rect(x + w - 10, y + 6, 2, 2, '#f4d59a');
@@ -105,14 +123,22 @@ function windowScene(p, x, y, w, h, curtains = true) {
   p.ctx.clip();
   tree(p, x + 3, y + h, h - 8, '#253e59', '#3b5972', '#728da2');
   tree(p, x + w - 6, y + h + 1, h - 14, '#253e59', '#3b5972', '#728da2');
+  if (style === 'frost') {
+    for (let dx = 0; dx < w; dx += 3) {
+      const length = 3 + (dx * 11) % 8;
+      rect(x + dx, y, 2, length, '#b4d6df99');
+      rect(x + dx, y + h - length, 3, length, '#adcedb80');
+    }
+  }
   p.ctx.restore();
-  rect(x + Math.floor(w / 2) - 1, y, 2, h, '#af7b69');
-  rect(x, y + Math.floor(h / 2), w, 2, '#af7b69');
-  rect(x - 4, y + h + 2, w + 8, 2, '#bd8a75');
-  if (curtains) {
+  const panes = style === 'bay' ? 3 : 2;
+  for (let i = 1; i < panes; i++) rect(x + Math.floor(w * i / panes) - 1, y, 2, h, frame);
+  rect(x, y + Math.floor(h / 2), w, 2, frame);
+  rect(x - 4, y + h + 2, w + 8, 2, frame);
+  if (style === 'curtains' || style === 'bay') {
     for (const side of [x - 2, x + w - 6]) {
-      rect(side, y - 1, 8, h - 5, '#773c51');
-      rect(side + 2, y, 2, h - 7, '#ab5d62');
+      rect(side, y - 1, 8, h - 5, style === 'bay' ? '#315c56' : '#773c51');
+      rect(side + 2, y, 2, h - 7, style === 'bay' ? '#5d8a72' : '#ab5d62');
       rect(side, y + h - 12, 8, 2, '#c3976a');
     }
     rect(x - 5, y - 4, w + 10, 2, '#a2775e');
@@ -149,7 +175,7 @@ function giftBox(p, x, y, gift, size = 8) {
   rect(x + 5, y - size - 2, 2, 2, gift.ribbon);
 }
 
-function christmasTree(p, x, y) {
+function christmasTree(p, x, y, ornamentsPalette) {
   const { rect } = p;
   for (let i = 34; i > 9; i -= 5) pixelCircle(p, x, y - 35, i, '#dc9b4508');
   rect(x - 8, y - 6, 16, 7, '#785064');
@@ -161,14 +187,14 @@ function christmasTree(p, x, y) {
     [-15, -21], [-3, -17], [6, -20], [14, -12], [-11, -11]];
   ornaments.forEach(([dx, dy], i) => {
     rect(x + dx - 1, y + dy - 1, 5, 5, '#efbb7234');
-    rect(x + dx, y + dy, 2, 2, ['#ffe2a0', '#e5837d', '#b2d5bc'][i % 3]);
+    rect(x + dx, y + dy, 2, 2, ornamentsPalette[i % 3]);
   });
   giftBox(p, x - 24, y, gifts[0], 10);
   giftBox(p, x - 11, y, gifts[1], 8);
   giftBox(p, x + 12, y, gifts[2], 12);
 }
 
-function fireplace(p, x, y, warm) {
+function fireplace(p, x, y) {
   const { rect } = p;
   for (let i = 39; i > 8; i -= 4) pixelCircle(p, x, y - 22, i, '#ff9a4713');
   rect(x - 21, y - 39, 42, 39, '#70464a');
@@ -181,12 +207,22 @@ function fireplace(p, x, y, warm) {
   rect(x - 24, y - 43, 48, 2, '#c78a6a');
   rect(x - 11, y - 25, 22, 25, '#251e2b');
   rect(x - 8, y - 28, 16, 4, '#251e2b');
-  rect(x - 9, y - 4, 18, 2, '#a75347');
-  rect(x - 4, y - 11, 9, 7, '#c25f49');
-  rect(x - 2, y - 15, 3, 9, '#e88951');
-  rect(x + 2, y - 10, 3, 7, warm);
-  rect(x - 2, y - 8, 5, 4, '#ffdf91');
   rect(x - 23, y - 2, 46, 3, '#b77a66');
+}
+
+function hearthFire(p, house, time) {
+  const { rect } = p;
+  const x = fixtures[house.theme].hearth;
+  const y = GROUND;
+  const flicker = Math.floor(time / 135) % 4;
+  rect(x - 9, y - 4, 18, 2, '#a75347');
+  rect(x - 6, y - 10, 12, 6, '#bd5042');
+  rect(x - 3, y - 14 - flicker, 5, 10 + flicker, '#e88951');
+  rect(x + 3, y - 12 + flicker, 3, 8 - flicker, house.warm);
+  rect(x - 2, y - 10, 5, 6, '#ffca77');
+  rect(x - 1, y - 7, 3, 3, '#ffedb5');
+  const ember = (time / 95) % 17;
+  rect(x + 4 - Math.round(ember / 3), y - 10 - ember, 1, 1, '#e9a169');
 }
 
 function shelf(p, platform, bottom, random) {
@@ -243,31 +279,222 @@ function sleeper(p, bed, house) {
 
 const fixtures = {
   cottage: {
-    divider: 127, posts: [115, 350, 549],
-    windows: [[137, 64, 40, 39], [257, 61, 37, 38, false], [439, 48, 39, 35], [361, 150, 34, 30]],
-    lamps: [[216, 81], [410, 64]], wreath: [328, 80], hearth: 432, tree: 137,
+    roof: [[102, 75], [180, 46], [299, 14], [422, 39], [558, 70]],
+    chimney: [418, 24, 18], trim: '#926457',
+    divider: 135, posts: [113, 349, 549], walls: ['#493746', '#42283b'],
+    windows: [[137, 75, 40, 37], [257, 59, 37, 37, 'plain'], [439, 62, 41, 31], [361, 151, 34, 31]],
+    lamps: [[216, 86], [412, 68]], wreath: [327, 69], hearth: 432, tree: 137,
+    ornaments: ['#ffe2a0', '#e5837d', '#b2d5bc'],
+    sky: ['#15192f', '#424c70'], forest: ['#4c5470', '#303e5b', '#1f2c46'], moon: [61, 52, 15],
+    ridge: [[0, 163], [34, 123], [57, 158], [94, 134], [165, 172], [290, 151], [576, 156]],
+    village: [[37, 170, 15], [58, 180, 12], [77, 174, 13]],
   },
   holly: {
-    divider: 149, posts: [115, 253, 403, 549],
-    windows: [[149, 111, 44, 53], [278, 162, 65, 31], [440, 98, 57, 55]],
-    lamps: [[260, 89], [388, 90]], wreath: [314, 83], hearth: 397, tree: 254,
+    roof: [[101, 68], [172, 23], [255, 66], [324, 10], [414, 68], [477, 29], [559, 70]],
+    chimney: [522, 33, 17], trim: '#616a55',
+    divider: 144, posts: [113, 248, 405, 549], walls: ['#2d4948', '#293f3e'],
+    windows: [[138, 102, 67, 56, 'bay'], [268, 163, 72, 27, 'bay'], [440, 99, 72, 53, 'bay']],
+    lamps: [[232, 97], [409, 95]], wreath: [324, 58], hearth: 397, tree: 254,
+    ornaments: ['#ecc283', '#a8d2a3', '#df847e'],
+    sky: ['#102b38', '#3b6266'], forest: ['#446775', '#274c56', '#193a45'], moon: [46, 65, 11],
+    ridge: [[0, 145], [30, 116], [52, 149], [88, 112], [125, 162], [359, 123], [576, 162]],
+    village: [],
   },
   inn: {
-    divider: 122, posts: [115, 294, 349, 549],
-    windows: [[205, 48, 40, 32], [309, 43, 28, 58, false], [468, 47, 50, 36], [230, 146, 36, 42], [473, 150, 35, 35]],
-    lamps: [[169, 85], [370, 144]], wreath: [434, 67], hearth: 407, tree: 192,
+    roof: [[102, 57], [145, 36], [253, 36], [301, 15], [392, 15], [442, 31], [524, 31], [559, 55]],
+    chimney: [357, 6, 23], trim: '#80515e',
+    divider: 122, posts: [113, 294, 349, 549], walls: ['#593243', '#472d3f'],
+    windows: [[205, 54, 40, 30], [468, 47, 50, 36], [230, 149, 36, 38], [469, 148, 43, 36]],
+    lamps: [[169, 82], [377, 148]], wreath: [419, 57], hearth: 407, tree: 192,
+    ornaments: ['#ffe0a4', '#e88589', '#bea7dc'],
+    sky: ['#211931', '#625071'], forest: ['#5f516b', '#41384f', '#302b45'], moon: [75, 43, 13],
+    ridge: [[0, 173], [28, 158], [48, 164], [83, 147], [124, 168], [370, 140], [576, 169]],
+    village: [[35, 161, 17], [57, 172, 23], [82, 179, 12]],
   },
   lodge: {
-    divider: 124, posts: [115, 210, 428, 549],
-    windows: [[161, 57, 37, 34, false], [336, 52, 49, 39], [506, 86, 28, 54, false]],
-    lamps: [[258, 64], [466, 114]], wreath: [401, 73], hearth: 213, tree: 132,
+    roof: [[99, 73], [183, 39], [333, 11], [463, 31], [563, 76]],
+    chimney: [205, 20, 25], trim: '#7b6657',
+    divider: 125, posts: [113, 211, 428, 549], walls: ['#343346', '#363443'],
+    windows: [[155, 67, 42, 28, 'plain'], [323, 44, 61, 43, 'plain'], [506, 94, 28, 44, 'plain']],
+    lamps: [[249, 61], [464, 124]], wreath: [408, 65], hearth: 213, tree: 132,
+    ornaments: ['#f0bf7d', '#e9a989', '#b1c5b6'],
+    sky: ['#171b34', '#4b597d'], forest: ['#5b6480', '#344760', '#242f4a'], moon: [57, 78, 13],
+    ridge: [[0, 136], [38, 98], [66, 132], [100, 118], [160, 153], [412, 112], [576, 145]],
+    village: [[54, 178, 14]],
   },
   attic: {
-    divider: 152, posts: [115, 201, 382, 549],
-    windows: [[146, 53, 44, 58, false], [231, 64, 36, 40], [360, 57, 51, 34, false], [477, 36, 37, 28, false], [338, 166, 27, 29]],
-    lamps: [[293, 100], [504, 147]], wreath: [320, 67], hearth: 494, tree: 235,
+    roof: [[101, 72], [162, 43], [275, 43], [328, 61], [369, 26], [419, 9], [512, 9], [542, 36], [558, 77]],
+    chimney: [182, 25, 16], trim: '#72697e',
+    divider: 151, posts: [113, 200, 382, 549], walls: ['#353f59', '#303248'],
+    windows: [[143, 66, 47, 45, 'frost'], [229, 68, 36, 42, 'frost'], [477, 31, 40, 29, 'frost'], [337, 163, 36, 31, 'frost']],
+    lamps: [[292, 98], [520, 142]], wreath: [318, 91], hearth: 494, tree: 235,
+    ornaments: ['#d7e4e7', '#c4b1d9', '#9fbfd6'],
+    sky: ['#131a3d', '#395a82'], forest: ['#475f82', '#2e4668', '#1e3156'], moon: [71, 37, 16],
+    ridge: [[0, 143], [25, 105], [53, 143], [91, 105], [136, 159], [441, 123], [576, 153]],
+    village: [],
   },
 };
+
+function wallTexture(p, theme, divider) {
+  const { rect, shape } = p;
+  if (theme === 'cottage') {
+    for (let x = 115; x < 554; x += 16) {
+      rect(x, 20, 1, GROUND - 20, '#fdc5a512');
+      for (let y = 47 + x % 3 * 6; y < GROUND - 25; y += 22) {
+        shape([[x + 8, y - 3], [x + 10, y], [x + 8, y + 3], [x + 6, y]], '#db9e942e');
+        rect(x + 8, y, 1, 1, '#db9e9459');
+      }
+    }
+  } else if (theme === 'holly') {
+    for (const y of [74, divider]) {
+      rect(110, y, 444, 5, '#1d3034');
+      rect(110, y, 444, 1, '#89937c60');
+    }
+    for (const x of [115, 253, 405]) {
+      const right = x + 112;
+      shape([[x, divider], [right, 73], [right + 6, 73], [x + 6, divider]], '#1d3034');
+      shape([[x + 5, divider], [right + 5, 73], [right + 7, 73], [x + 7, divider]], '#89937c60');
+    }
+    for (let x = 115; x < 554; x += 11) rect(x, divider + 5, 1, GROUND - divider - 5, '#c4b68d18');
+  } else if (theme === 'attic') {
+    for (let x = 126; x < 554; x += 24) {
+      rect(x, 12, 2, GROUND - 12, '#181c33a0');
+      rect(x + 2, 12, 1, GROUND - 12, '#aac0da38');
+      rect(x + 5, 54 + x % 37, 1, 23, '#adc9df24');
+    }
+    rect(110, 61, 443, 4, '#25263c');
+    rect(110, 61, 443, 1, '#a0adbf51');
+  } else {
+    const logs = theme === 'lodge';
+    const height = logs ? 15 : 10;
+    for (let y = 14; y < GROUND; y += height) {
+      rect(110, y, 444, 2, '#1a172844');
+      rect(110, y + 2, 444, 1, '#e3b28b22');
+      for (let x = 124 + y % 3 * 8; x < 550; x += logs ? 65 : 25) {
+        rect(x, y + (logs ? 7 : 0), logs ? 18 : 1, logs ? 1 : height, '#1815262e');
+        if (logs) rect(x + 6, y + 8, 7, 1, '#ddac8d24');
+      }
+    }
+  }
+}
+
+function roofBand(p, roof, start, end, color) {
+  const top = roof.map(([x, y]) => [x, y + start]);
+  const bottom = roof.map(([x, y]) => [x, y + end]).reverse();
+  p.shape([...top, ...bottom], color);
+}
+
+function chimney(p, x, y, w) {
+  const { rect } = p;
+  rect(x, y, w, 36, '#544455');
+  for (let i = 4; i < 32; i += 6) {
+    rect(x + 2, y + i, w - 4, 1, '#9e7781');
+    rect(x + 4 + i % 3 * 4, y + i, 1, 5, '#3d3449');
+  }
+  rect(x - 2, y, w + 4, 3, '#cdd1d6');
+}
+
+function roofline(p, roof, trim, random) {
+  const { rect } = p;
+  roofBand(p, roof, -2, 10, '#221d30');
+  roofBand(p, roof, 1, 7, trim);
+  roofBand(p, roof, -3, 1, '#e5e5e0');
+  roofBand(p, roof, 0, 3, '#adbbc9');
+  for (let i = 1; i < roof.length; i++) {
+    const [left, top] = roof[i - 1];
+    const [right, bottom] = roof[i];
+    for (let x = left + 4; x < right - 3; x += 7 + Math.round(random() * 7)) {
+      const y = top + (bottom - top) * (x - left) / (right - left);
+      rect(x, y - 4, 6, 2, '#f0ede1');
+      rect(x + 3, y + 2, 3, 1 + Math.floor(random() * 4), '#c1ccd7');
+    }
+  }
+}
+
+function garland(p, x, y, width, drop, lights) {
+  const { rect } = p;
+  for (let dx = 0; dx <= width; dx += 3) {
+    const dip = Math.round(Math.sin(dx / width * Math.PI) * drop);
+    rect(x + dx, y + dip, 4, 3, '#202f35');
+    rect(x + dx, y + dip - 1, 3, 2, '#48654e');
+    if (dx % 9 === 3) {
+      rect(x + dx, y + dip + 1, 2, 2, lights[(dx - 3) / 9 % lights.length]);
+    }
+  }
+}
+
+function picture(p, x, y, w, h, landscape) {
+  const { rect, shape } = p;
+  rect(x - 2, y - 2, w + 4, h + 5, '#2a2234');
+  rect(x - 1, y - 1, w + 2, h + 2, '#92675d');
+  rect(x, y, w, h, '#4c4e68');
+  if (landscape) {
+    rect(x + w - 7, y + 3, 3, 3, '#d8baa5');
+    shape([[x, y + h], [x + w / 3, y + 4], [x + w / 2, y + h - 2],
+      [x + w - 4, y + h - 7], [x + w, y + h], [x, y + h]], '#81939f');
+  } else {
+    pixelCircle(p, x + w / 2, y + 5, 3, '#caab95');
+    shape([[x + 1, y + h], [x + 4, y + 8], [x + w - 4, y + 8], [x + w - 1, y + h]], '#7c606d');
+  }
+}
+
+function roomDetails(p, theme, lights) {
+  const { rect, shape } = p;
+  switch (theme) {
+    case 'cottage':
+      picture(p, 198, 126, 17, 19, true);
+      picture(p, 219, 119, 12, 15, false);
+      picture(p, 242, 112, 14, 19, true);
+      garland(p, 409, 173, 49, 5, lights);
+      break;
+    case 'holly':
+      garland(p, 134, 90, 75, 8, lights);
+      garland(p, 436, 87, 78, 8, lights);
+      garland(p, 263, 112, 120, 12, lights);
+      break;
+    case 'inn':
+      rect(308, 51, 28, 57, '#382535');
+      rect(310, 53, 24, 53, '#815254');
+      rect(313, 72, 18, 31, '#482b3e');
+      pixelCircle(p, 322, 63, 10, '#b28068');
+      pixelCircle(p, 322, 63, 7, '#d7b59c');
+      rect(321, 58, 1, 7, '#443347');
+      rect(322, 63, 4, 1, '#443347');
+      rect(321, 78, 1, 15, '#b18867');
+      pixelCircle(p, 321, 94, 3, '#bd9069');
+      rect(136, 160, 32, 46, '#302434');
+      for (const y of [174, 194]) {
+        rect(136, y, 32, 2, '#845954');
+        for (const [x, color] of [[141, '#897070'], [147, '#586d68'], [156, '#a48268']]) {
+          rect(x + 1, y - 10, 2, 3, color);
+          rect(x, y - 7, 4, 7, color);
+        }
+      }
+      garland(p, 357, 45, 39, 7, lights);
+      break;
+    case 'lodge':
+      // Skis and a framed mountain print hang high on the log walls.
+      shape([[455, 74], [479, 42], [485, 41], [484, 47], [460, 78]], '#9d6b53');
+      shape([[469, 77], [493, 45], [499, 44], [498, 50], [474, 81]], '#7e8f8c');
+      rect(469, 60, 8, 3, '#d0a17a');
+      rect(483, 63, 8, 3, '#c3b498');
+      picture(p, 293, 155, 26, 20, true);
+      garland(p, 157, 47, 44, 6, lights);
+      break;
+    case 'attic':
+      for (const [x, y, w, h] of [[145, 152, 25, 31], [158, 159, 27, 24], [278, 202, 31, 19], [304, 188, 22, 33]]) {
+        rect(x, y, w, h, '#48445b');
+        rect(x + 2, y + 2, w - 4, h - 3, '#5b5366');
+        rect(x + 3, y + 6, w - 6, 1, '#837181');
+        rect(x + w / 2 - 3, y + 9, 6, 2, '#b09989');
+      }
+      rect(422, 23, 1, 29, '#9c9cad');
+      shape([[422, 42], [425, 50], [432, 52], [425, 54], [422, 62],
+        [420, 54], [413, 52], [420, 50]], '#a9b1c4');
+      picture(p, 395, 167, 25, 21, true);
+      break;
+  }
+}
 
 function stairs(p, steps) {
   for (const [index, { x, y, w }] of steps.entries()) {
@@ -295,25 +522,21 @@ function frost(p, ice) {
   }
 }
 
-function interior(p, house, random) {
+function interior(p, house, scenery, random) {
   const { rect, shape } = p;
-  const { divider, posts, windows, lamps, wreath: holly, hearth, tree: treeX } = fixtures[house.theme];
-  const roof = [[108, 48], [144, 24], [500, 24], [554, 44]];
-  shape([...roof, [554, GROUND], [110, GROUND]], house.walls[0]);
+  const { divider, posts, windows, lamps, wreath: holly, hearth, tree: treeX, walls, roof, trim, ornaments } = scenery;
+  const room = [[110, roof[0][1]], ...roof.slice(1, -1), [554, roof.at(-1)[1]], [554, GROUND], [110, GROUND]];
+  chimney(p, ...scenery.chimney);
+  shape(room, walls[0]);
   p.ctx.save();
   p.ctx.beginPath();
-  p.ctx.moveTo(...roof[0]);
-  for (const point of [...roof.slice(1), [554, GROUND], [110, GROUND]]) p.ctx.lineTo(...point);
+  p.ctx.moveTo(...room[0]);
+  for (const point of room.slice(1)) p.ctx.lineTo(...point);
   p.ctx.closePath();
   p.ctx.clip();
-  rect(111, divider, 443, GROUND - divider, house.walls[1]);
-  for (let x = 116; x < 553; x += 14) {
-    rect(x, 24, 1, 197, '#f5b8970d');
-    for (let y = 53; y < GROUND; y += 19) {
-      rect(x + 6, y + x % 5, 1, 1, '#edc6a02b');
-    }
-  }
-  rect(111, GROUND - 29, 443, 29, '#e79a7511');
+  rect(110, divider, 444, GROUND - divider, walls[1]);
+  wallTexture(p, house.theme, divider);
+  rect(110, GROUND - 29, 444, 29, '#241d304f');
   for (let x = 115; x < 554; x += 9) rect(x, GROUND - 28, 1, 28, '#c68e781b');
   rect(113, GROUND - 30, 440, 2, '#aa76695e');
   rect(113, GROUND - 4, 440, 2, '#98695a8f');
@@ -322,40 +545,32 @@ function interior(p, house, random) {
     rect(loft.x, loft.y - 22, loft.w, 2, '#bb8f735a');
   }
   for (const x of posts) {
-    rect(x, 26, 4, 196, '#251f32');
-    rect(x, 26, 1, 194, '#9a685e');
+    rect(x, 12, 5, GROUND - 12, '#251f32');
+    rect(x, 12, 1, GROUND - 12, trim);
   }
-  p.ctx.restore();
-  shape([[102, 48], [140, 20], [500, 20], [558, 42], [558, 48],
-    [499, 28], [145, 28], [109, 53]], '#654754');
-  shape([[102, 46], [138, 18], [500, 18], [558, 40], [558, 43],
-    [500, 23], [140, 23], [104, 49]], '#bac4c8');
-  rect(139, 18, 360, 2, '#e6ded1');
-  for (let x = 150; x < 504; x += 11) {
-    rect(x, 24, 5, 2, '#a26b60');
-    if (random() > .7) rect(x, 23, 3, 3, '#d8d4c9');
-  }
-  rect(449, 2, 15, 18, '#5f4251');
-  rect(451, 5, 10, 3, '#976567');
-  rect(450, 11, 7, 3, '#85535c');
-  rect(447, 1, 19, 3, '#b9b2b4');
-
-  // The doorway, windows, and furniture sit behind the playable surfaces.
-  rect(108, GROUND - 45, 19, 45, '#251f31');
-  rect(111, GROUND - 42, 13, 42, '#26374d');
-  rect(113, GROUND - 15, 9, 13, '#415672');
-  rect(108, GROUND - 45, 20, 2, '#af7e69');
   for (const window of windows) windowScene(p, ...window);
   for (const [x, y] of lamps) lamp(p, x, y, house.warm);
+  roomDetails(p, house.theme, ornaments);
   wreath(p, ...holly);
-  fireplace(p, hearth, GROUND, house.warm);
-  christmasTree(p, treeX, GROUND);
+  p.ctx.restore();
+  roofline(p, roof, trim, random);
+
+  // Furniture sits behind the playable surfaces.
+  rect(107, GROUND - 45, 21, 45, '#251f31');
+  rect(110, GROUND - 41, 14, 41, '#26374d');
+  rect(111, GROUND - 39, 11, 16, '#3e536c');
+  rect(116, GROUND - 39, 1, 16, '#748293');
+  rect(111, GROUND - 31, 11, 1, '#748293');
+  rect(121, GROUND - 18, 2, 2, '#b09376');
+  rect(106, GROUND - 45, 23, 2, trim);
+  fireplace(p, hearth, GROUND);
+  christmasTree(p, treeX, GROUND, ornaments);
   stairs(p, house.layout.filter(({ style }) => style === 'stair'));
   for (const platform of house.layout) {
     if (platform.style !== 'stair') shelf(p, platform, GROUND, random);
   }
-  rect(112, GROUND, 443, 10, '#653f48');
-  rect(112, GROUND, 443, 2, '#c48c71');
+  rect(110, GROUND, 445, 10, '#513845');
+  rect(110, GROUND, 445, 2, '#c48c71');
   rect(114, GROUND + 4, 439, 2, '#8e5d55');
   for (let x = 127; x < 549; x += 16) {
     rect(x, GROUND + 2, 1, 6, '#a76e60');
@@ -380,8 +595,9 @@ function lantern(p) {
 export function drawHouse(ctx, house) {
   const p = painter(ctx);
   const random = randomSource(house.seed);
-  winter(p, random);
-  interior(p, house, random);
+  const scenery = fixtures[house.theme];
+  winter(p, random, scenery);
+  interior(p, house, scenery, random);
   lantern(p);
 }
 
@@ -601,11 +817,17 @@ function santa(p, player, time, sneak) {
   p.ctx.restore();
 }
 
-function snow(p, time) {
-  for (let i = 0; i < 43; i++) {
+function snow(p, time, roof) {
+  for (let i = 0; i < 61; i++) {
     const y = (i * 29 + time * (.006 + i % 4 * .002)) % HEIGHT;
-    const x = (i * 53 + time * .005 + 6 * Math.sin(y / 15)) % WIDTH;
-    if (x > 110 && x < 552 && y > 19) continue;
+    const x = (i * 53 + time * .005 + 6 * Math.sin(y / 15) + WIDTH) % WIDTH;
+    const segment = roof.findIndex(([edge]) => edge > x);
+    if (segment > 0) {
+      const [left, top] = roof[segment - 1];
+      const [right, bottom] = roof[segment];
+      const eave = top + (bottom - top) * (x - left) / (right - left);
+      if (y >= eave - 5) continue;
+    }
     p.rect(x, y, i % 7 === 0 ? 2 : 1, 1, i % 3 === 0 ? '#c0cfdb' : '#899bb9');
   }
 }
@@ -632,7 +854,8 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup) {
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   const p = painter(ctx);
   const ambientTime = reducedMotion ? 0 : time;
-  snow(p, ambientTime);
+  snow(p, ambientTime, fixtures[house.theme].roof);
+  hearthFire(p, house, ambientTime);
   if (hazards.watch) watchLight(p, hazards.watch);
   if (hazards.train) {
     const train = hazards.train;
@@ -676,7 +899,8 @@ export function drawFrame(ctx, state, time, reducedMotion, touch, mixup) {
 export function drawTitle(ctx, house) {
   drawHouse(ctx, house);
   const p = painter(ctx);
-  snow(p, 0);
+  snow(p, 0, fixtures[house.theme].roof);
+  hearthFire(p, house, 0);
   toyTrain(p, { left: 308, right: 391, x: 365, y: GROUND, direction: 1 }, 150);
   dogScene(p, { x: 483, y: GROUND, radius: 72, alert: 0 }, 0);
   refreshments(p, house, false, 0);

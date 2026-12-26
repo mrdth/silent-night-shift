@@ -34,7 +34,7 @@ export const houses = [
     layout: [...stair, deck(356, 125, 127, 'loft')],
     beds: [bed(164, GROUND, 0), bed(405, 125, 1)],
     table: table(530, GROUND, 'Walk off the right edge of the loft for treats.'),
-    walls: ['#2b324d', '#3b2b40'], warm: '#ffb16a', seed: 24,
+    warm: '#ffb16a', seed: 24,
   },
   {
     name: 'Holly House', short: 'Holly', theme: 'holly',
@@ -44,7 +44,7 @@ export const houses = [
     beds: [bed(151, GROUND, 2), bed(476, GROUND, 0, -1)],
     dog: { x: 324, y: GROUND, radius: 72 },
     table: table(520),
-    walls: ['#25434a', '#324544'], warm: '#f5b383', seed: 519,
+    warm: '#f5b383', seed: 519,
   },
   {
     name: 'The Snowdrift Inn', short: 'Snowdrift', theme: 'inn',
@@ -58,7 +58,7 @@ export const houses = [
     train: { left: 171, right: 255, y: GROUND, speed: 48 },
     bells: [zone(260, 115, 21), zone(391, 115, 24), zone(438, 115, 22)],
     table: table(523),
-    walls: ['#392a42', '#482c38'], warm: '#fcb887', seed: 433,
+    warm: '#fcb887', seed: 433,
   },
   {
     name: 'Lantern Lodge', short: 'Lantern', theme: 'lodge',
@@ -69,7 +69,7 @@ export const houses = [
     train: { left: 282, right: 371, y: 117, speed: 65 },
     watch: { x: 346, y: 137, sweep: 112, width: 39, period: 5.1, cover: [zone(249, GROUND, 41), zone(372, GROUND, 42)] },
     table: table(532),
-    walls: ['#26364b', '#283044'], warm: '#ffb185', seed: 79,
+    warm: '#ffb185', seed: 79,
   },
   {
     name: 'The Last Light', short: 'Last Light', theme: 'attic',
@@ -84,6 +84,6 @@ export const houses = [
     dog: { x: 342, y: 148, radius: 52 },
     ice: [zone(320, 148, 61), zone(400, 121, 43), zone(454, 91, 29)],
     table: table(532, 91, 'The cocoa is in the attic.'),
-    walls: ['#353e58', '#383244'], warm: '#ffb877', seed: 111,
+    warm: '#ffb877', seed: 111,
   },
 ];
